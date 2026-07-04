@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Labuh — Masuk atau Daftar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="labuh-style.css">
+</head>
+<body class="page-login">
+
+<div class="page">
+  <!-- ================= VISUAL ================= -->
+  <div class="visual">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" width="24" height="24"><path d="M4 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0" stroke="#C69A3A" stroke-width="1.6" stroke-linecap="round"/><path d="M12 3v9M12 12l4-2M12 12l-4-2" stroke="#EFE7D8" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Labuh
+    </div>
+    <div class="quote">
+      <h2>Satu akun untuk berlabuh di mana saja.</h2>
+      <p>Masuk sebagai tamu untuk memesan penginapan, atau sebagai admin untuk mengelola hotel dan kamar di platform Labuh.</p>
+    </div>
+  </div>
+
+  <!-- ================= FORM ================= -->
+  <div class="form-panel">
+    <div class="card">
+      <div class="crumb">Akun Labuh</div>
+      <h1 id="cardTitle">Selamat datang kembali</h1>
+      <div class="sub" id="cardSub">Masuk untuk melanjutkan ke Labuh.</div>
+
+      <div class="tabs">
+        <button class="tab active" id="tabLogin">Masuk</button>
+        <button class="tab" id="tabRegister">Daftar</button>
+      </div>
+
+      <div class="msg" id="msgBox"></div>
+
+      <!-- ---------- LOGIN ---------- -->
+      <div class="form-view active" id="viewLogin">
+        <form id="loginForm">
+          <div class="form-field">
+            <label>Email</label>
+            <input type="email" id="loginEmail" placeholder="nama@email.com" required>
+          </div>
+          <div class="form-field">
+            <label>Kata sandi</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn-submit" id="loginBtn">Masuk</button>
+        </form>
+
+        <div class="demo-box">
+          <div class="lbl">Coba akun demo</div>
+          <div class="demo-row">
+            <span>Admin — admin@labuh.com</span>
+            <button type="button" data-email="admin@labuh.com" data-pass="admin123" class="fillDemo">Isi</button>
+          </div>
+          <div class="demo-row">
+            <span>Tamu — tamu@labuh.com</span>
+            <button type="button" data-email="tamu@labuh.com" data-pass="tamu123" class="fillDemo">Isi</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- REGISTER ---------- -->
+      <div class="form-view" id="viewRegister">
+        <div class="role-note">Pendaftaran ini membuat akun <strong>Tamu</strong> untuk mencari dan memesan penginapan. Akses admin dikelola terpisah oleh tim Labuh.</div>
+        <form id="registerForm">
+          <div class="form-field">
+            <label>Nama lengkap</label>
+            <input type="text" id="regName" placeholder="Nama kamu" required>
+          </div>
+          <div class="form-field">
+            <label>Email</label>
+            <input type="email" id="regEmail" placeholder="nama@email.com" required>
+          </div>
+          <div class="form-field">
+            <label>Kata sandi</label>
+            <input type="password" id="regPassword" placeholder="Minimal 6 karakter" required>
+            <div class="hint">Gunakan minimal 6 karakter.</div>
+          </div>
+          <div class="form-field">
+            <label>Konfirmasi kata sandi</label>
+            <input type="password" id="regPassword2" placeholder="Ulangi kata sandi" required>
+          </div>
+          <button type="submit" class="btn-submit" id="registerBtn">Buat akun</button>
+        </form>
+      </div>
+
+      <a href="index.html" class="back-home">← Kembali ke beranda</a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   PENYIMPANAN AKUN (localStorage) + AKUN DEMO BAWAAN
+========================================================= */
+const USERS_KEY = "labuh_users";
+const SESSION_KEY = "labuh_session";
+
+function loadUsers(){
+  let users = JSON.parse(localStorage.getItem(USERS_KEY) || "null");
+  if(!users){
+    users = [
+      {name:"Admin Labuh", email:"admin@labuh.com", password:"admin123", role:"admin"},
+      {name:"Tamu Labuh", email:"tamu@labuh.com", password:"tamu123", role:"user"},
+    ];
+    localStorage.setItem(USERS_KEY, JSON.stringify(users));
+  }
+  return users;
+}
+function saveUsers(users){ localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+function setSession(user){
+  localStorage.setItem(SESSION_KEY, JSON.stringify({name:user.name, email:user.email, role:user.role}));
+}
+
+let users = loadUsers();
+
+/* =========================================================
+   TAB SWITCH
+========================================================= */
+const tabLogin = document.getElementById("tabLogin");
+const tabRegister = document.getElementById("tabRegister");
+const viewLogin = document.getElementById("viewLogin");
+const viewRegister = document.getElementById("viewRegister");
+const cardTitle = document.getElementById("cardTitle");
+const cardSub = document.getElementById("cardSub");
+const msgBox = document.getElementById("msgBox");
+
+function hideMsg(){ msgBox.classList.remove("show","err","ok"); msgBox.textContent=""; }
+function showMsg(text, type){
+  msgBox.textContent = text;
+  msgBox.classList.add("show", type);
+}
+
+function goTab(tab){
+  hideMsg();
+  if(tab==="login"){
+    tabLogin.classList.add("active"); tabRegister.classList.remove("active");
+    viewLogin.classList.add("active"); viewRegister.classList.remove("active");
+    cardTitle.textContent = "Selamat datang kembali";
+    cardSub.textContent = "Masuk untuk melanjutkan ke Labuh.";
+  } else {
+    tabRegister.classList.add("active"); tabLogin.classList.remove("active");
+    viewRegister.classList.add("active"); viewLogin.classList.remove("active");
+    cardTitle.textContent = "Buat akun baru";
+    cardSub.textContent = "Daftar sebagai tamu untuk mulai memesan.";
+  }
+}
+tabLogin.addEventListener("click", ()=> goTab("login"));
+tabRegister.addEventListener("click", ()=> goTab("register"));
+
+/* Jika dibuka dengan ?mode=daftar, langsung buka tab daftar */
+const params = new URLSearchParams(location.search);
+if(params.get("mode") === "daftar") goTab("register");
+
+/* =========================================================
+   ISI AKUN DEMO
+========================================================= */
+document.querySelectorAll(".fillDemo").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.getElementById("loginEmail").value = btn.dataset.email;
+    document.getElementById("loginPassword").value = btn.dataset.pass;
+  });
+});
+
+/* =========================================================
+   REDIRECT SETELAH LOGIN
+========================================================= */
+function redirectFor(role){
+  const target = params.get("redirect");
+  if(role === "admin"){
+    window.location.href = "labuh-admin.html";
+  } else {
+    // Kalau datang dari alur pesan kamar (redirect=...), kembali ke sana.
+    // Kalau tidak, tamu diarahkan ke dashboard-nya sendiri, bukan ke beranda.
+    window.location.href = target && target !== "labuh-admin.html" ? target : "labuh-user-dashboard.html";
+  }
+}
+
+/* =========================================================
+   LOGIN
+========================================================= */
+document.getElementById("loginForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  hideMsg();
+  const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const password = document.getElementById("loginPassword").value;
+
+  const user = users.find(u => u.email.toLowerCase() === email && u.password === password);
+  if(!user){
+    showMsg("Email atau kata sandi salah. Coba lagi atau gunakan akun demo di bawah.", "err");
+    return;
+  }
+  setSession(user);
+  showMsg(`Berhasil masuk sebagai ${user.name} (${user.role === "admin" ? "Admin" : "Tamu"}). Mengalihkan...`, "ok");
+  setTimeout(()=> redirectFor(user.role), 700);
+});
+
+/* =========================================================
+   DAFTAR (akun tamu / user)
+========================================================= */
+document.getElementById("registerForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  hideMsg();
+  const name = document.getElementById("regName").value.trim();
+  const email = document.getElementById("regEmail").value.trim().toLowerCase();
+  const pass = document.getElementById("regPassword").value;
+  const pass2 = document.getElementById("regPassword2").value;
+
+  if(!name || !email || !pass){
+    showMsg("Lengkapi semua kolom terlebih dahulu.", "err");
+    return;
+  }
+  if(pass.length < 6){
+    showMsg("Kata sandi minimal 6 karakter.", "err");
+    return;
+  }
+  if(pass !== pass2){
+    showMsg("Konfirmasi kata sandi tidak cocok.", "err");
+    return;
+  }
+  if(users.some(u => u.email.toLowerCase() === email)){
+    showMsg("Email ini sudah terdaftar. Silakan masuk.", "err");
+    return;
+  }
+
+  const newUser = {name, email, password:pass, role:"user"};
+  users.push(newUser);
+  saveUsers(users);
+  setSession(newUser);
+  showMsg("Akun berhasil dibuat. Mengalihkan ke halaman utama...", "ok");
+  setTimeout(()=> redirectFor("user"), 700);
+});
+
+/* Jika sudah ada sesi aktif, tawarkan langsung lanjut */
+const existing = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+if(existing){
+  showMsg(`Kamu sudah masuk sebagai ${existing.name}. Mengalihkan...`, "ok");
+  setTimeout(()=> redirectFor(existing.role), 900);
+}
+</script>
+</body>
+</html>

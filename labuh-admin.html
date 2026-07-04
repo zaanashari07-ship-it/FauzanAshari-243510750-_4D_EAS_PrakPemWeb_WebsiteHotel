@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Labuh Admin — Kelola Hotel &amp; Kamar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="labuh-style.css">
+<style>
+  /* Style tambahan untuk stok */
+  .stok-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .stok-tersedia { background: rgba(46,125,91,0.12); color: var(--green); }
+  .stok-terbatas { background: rgba(198,154,58,0.12); color: var(--brass); }
+  .stok-habis { background: rgba(180,67,46,0.12); color: var(--red); }
+  
+  .stok-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .stok-badge.habis { background: var(--red); color: #fff; }
+  .stok-badge.sedikit { background: var(--brass); color: #fff; }
+  .stok-badge.banyak { background: var(--teal); color: #fff; }
+</style>
+</head>
+<body class="page-admin">
+
+<script>
+/* =========================================================
+   PROTEKSI SESI — hanya admin yang boleh membuka halaman ini
+========================================================= */
+(function(){
+  const session = JSON.parse(localStorage.getItem("labuh_session") || "null");
+  if(!session || session.role !== "admin"){
+    window.location.replace("labuh-login.html?redirect=labuh-admin.html");
+  }
+})();
+</script>
+
+<div class="app">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" width="24" height="24"><path d="M4 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0" stroke="#C69A3A" stroke-width="1.6" stroke-linecap="round"/><path d="M12 3v9M12 12l4-2M12 12l-4-2" stroke="#EFE7D8" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <div>Labuh<small>Admin Panel</small></div>
+    </div>
+    <nav class="side-nav">
+      <button class="side-link active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Dashboard
+      </button>
+      <button class="side-link" data-view="pesanan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        Pesanan Masuk
+      </button>
+      <button class="side-link" data-view="hotel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/></svg>
+        Kelola Hotel
+      </button>
+      <button class="side-link" data-view="kamar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="7" width="18" height="13" rx="1.5"/><path d="M3 11h18M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/></svg>
+        Kelola Kamar
+      </button>
+      <button class="side-link" data-view="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+        Cari Hotel
+      </button>
+    </nav>
+    <div class="side-foot">
+      <div id="sideAdminName" style="color:var(--paper);font-weight:600;font-size:13px;margin-bottom:8px;"></div>
+      <button id="logoutBtn" class="btn btn-sm" style="width:100%;border-color:rgba(239,231,216,0.35);color:var(--paper);background:transparent;margin-bottom:10px;">Keluar</button>
+      © 2026 Labuh<br>Panel internal mitra
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+
+    <!-- ---------- DASHBOARD ---------- -->
+    <section class="view active" id="view-dashboard">
+      <div class="page-head">
+        <div>
+          <div class="crumb">Ringkasan</div>
+          <h1>Selamat datang kembali</h1>
+          <p>Berikut kondisi data hotel &amp; kamar di platform Labuh saat ini.</p>
+        </div>
+      </div>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="quick-grid">
+        <div class="quick-card" data-goto="pesanan">
+          <h3>Pesanan Masuk →</h3>
+          <p>Lihat dan kelola semua pesanan dari tamu yang membutuhkan konfirmasi.</p>
+        </div>
+        <div class="quick-card" data-goto="hotel">
+          <h3>Kelola Hotel →</h3>
+          <p>Tambah, ubah, atau nonaktifkan properti hotel yang tayang di Labuh.</p>
+        </div>
+        <div class="quick-card" data-goto="kamar">
+          <h3>Kelola Kamar →</h3>
+          <p>Atur tipe kamar, harga per malam, dan stok ketersediaan tiap hotel.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- PESANAN MASUK ---------- -->
+    <section class="view" id="view-pesanan">
+      <div class="page-head">
+        <div>
+          <div class="crumb">Manajemen Pesanan</div>
+          <h1>Pesanan Masuk</h1>
+          <p>Semua pesanan dari tamu yang perlu dikonfirmasi atau ditolak.</p>
+        </div>
+        <div class="toolbar-right">
+          <select class="filter-select" id="pesananStatusFilter">
+            <option value="">Semua status</option>
+            <option value="pending">Menunggu Konfirmasi</option>
+            <option value="confirmed">Dikonfirmasi</option>
+            <option value="rejected">Ditolak</option>
+          </select>
+          <select class="filter-select" id="pesananPaymentFilter">
+            <option value="">Semua metode</option>
+            <option value="cash">Cash</option>
+            <option value="transfer">Transfer</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Pemesan</th>
+            <th>Hotel</th>
+            <th>Kamar</th>
+            <th>Check-in</th>
+            <th>Total</th>
+            <th>Metode</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr></thead>
+          <tbody id="pesananTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- CRUD HOTEL ---------- -->
+    <section class="view" id="view-hotel">
+      <div class="page-head">
+        <div>
+          <div class="crumb">Kelola Hotel</div>
+          <h1>Daftar Hotel</h1>
+          <p>Semua properti yang terdaftar di platform Labuh.</p>
+        </div>
+        <button class="btn btn-solid btn-icon" id="addHotelBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          Tambah Hotel
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2B4249" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+          <input type="text" id="hotelSearchInput" placeholder="Cari nama atau lokasi hotel...">
+        </div>
+        <div class="toolbar-right">
+          <select class="filter-select" id="hotelPulauFilter">
+            <option value="">Semua pulau</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Hotel</th><th>Pulau</th><th>Harga mulai</th><th>Rating</th><th>Status</th><th>Aksi</th>
+          </tr></thead>
+          <tbody id="hotelTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- CRUD KAMAR ---------- -->
+    <section class="view" id="view-kamar">
+      <div class="page-head">
+        <div>
+          <div class="crumb">Kelola Kamar</div>
+          <h1>Daftar Kamar</h1>
+          <p>Tipe kamar, harga, dan stok untuk setiap hotel.</p>
+        </div>
+        <button class="btn btn-solid btn-icon" id="addKamarBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          Tambah Kamar
+        </button>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#2B4249" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+          <input type="text" id="kamarSearchInput" placeholder="Cari nama kamar...">
+        </div>
+        <div class="toolbar-right">
+          <select class="filter-select" id="kamarHotelFilter">
+            <option value="">Semua hotel</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Kamar</th>
+            <th>Hotel</th>
+            <th>Tipe</th>
+            <th>Harga/malam</th>
+            <th>Kapasitas</th>
+            <th>Stok</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr></thead>
+          <tbody id="kamarTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ---------- PENCARIAN HOTEL ---------- -->
+    <section class="view" id="view-search">
+      <div class="page-head">
+        <div>
+          <div class="crumb">Tampilan Publik</div>
+          <h1>Cari Hotel</h1>
+          <p>Simulasi pencarian yang dilihat tamu di Labuh.</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="form-field">
+          <label>Kata kunci</label>
+          <input type="text" id="searchKeyword" placeholder="Nama hotel atau kota...">
+        </div>
+        <div class="form-field">
+          <label>Pulau</label>
+          <select id="searchPulau"><option value="">Semua pulau</option></select>
+        </div>
+        <div class="form-field">
+          <label>Harga maksimum</label>
+          <select id="searchMaxPrice">
+            <option value="">Semua harga</option>
+            <option value="500000">di bawah Rp 500rb</option>
+            <option value="800000">di bawah Rp 800rb</option>
+            <option value="1200000">di bawah Rp 1,2jt</option>
+            <option value="9999999999">semua rentang</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Urutkan</label>
+          <select id="searchSort">
+            <option value="rating">Rating tertinggi</option>
+            <option value="price-asc">Harga terendah</option>
+            <option value="price-desc">Harga tertinggi</option>
+          </select>
+        </div>
+        <button class="btn btn-solid" id="searchGoBtn">Terapkan</button>
+      </div>
+      <div class="result-count" id="searchResultCount"></div>
+      <div class="hotel-grid" id="searchResults"></div>
+    </section>
+
+    <!-- ---------- DETAIL HOTEL ---------- -->
+    <section class="view" id="view-detail">
+      <button class="back-link" id="detailBackBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        Kembali ke pencarian
+      </button>
+      <div class="detail-hero">
+        <img id="detailImg" src="" alt="">
+        <div class="detail-hero-info">
+          <div class="pulau" id="detailPulau"></div>
+          <h1 id="detailName"></h1>
+          <div class="loc" id="detailLoc"></div>
+        </div>
+      </div>
+      <div class="detail-layout">
+        <div>
+          <div class="detail-block">
+            <h2>Tentang hotel</h2>
+            <p id="detailDesc"></p>
+          </div>
+          <div class="detail-block">
+            <h2>Fasilitas hotel</h2>
+            <div class="amen-grid" id="detailAmen"></div>
+          </div>
+          <div class="detail-block">
+            <h2>Pilihan kamar</h2>
+            <div id="detailRooms"></div>
+          </div>
+        </div>
+        <div>
+          <div class="side-card">
+            <div class="rating-big" id="detailRatingBig"></div>
+            <div class="rating-lbl">rerata rating tamu</div>
+            <hr>
+            <div class="from-lbl">Harga mulai dari</div>
+            <div class="from-num mono" id="detailFromPrice"></div>
+            <div style="margin-top:18px;font-size:12px;color:rgba(239,231,216,.65);">Klik salah satu kamar di samping untuk melihat detail tarif per malam.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ================= MODAL: HOTEL FORM ================= -->
+<div class="modal-backdrop" id="hotelModalBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="hotelModalTitle">Tambah Hotel</h3>
+      <button class="modal-close" id="hotelModalClose">✕</button>
+    </div>
+    <form class="modal-form" id="hotelForm">
+      <input type="hidden" id="hotelId">
+      <div class="form-grid">
+        <div class="form-field full">
+          <label>Nama hotel *</label>
+          <input type="text" id="hotelNama" required placeholder="cth. Rumah Karang Uluwatu">
+        </div>
+        <div class="form-field">
+          <label>Lokasi / kota *</label>
+          <input type="text" id="hotelLokasi" required placeholder="cth. Uluwatu, Bali">
+        </div>
+        <div class="form-field">
+          <label>Pulau *</label>
+          <select id="hotelPulau" required>
+            <option value="Bali">Bali</option>
+            <option value="Lombok">Lombok</option>
+            <option value="Flores">Flores</option>
+            <option value="Yogyakarta">Yogyakarta</option>
+            <option value="Bandung">Bandung</option>
+            <option value="Raja Ampat">Raja Ampat</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label>Deskripsi</label>
+          <textarea id="hotelDesk" placeholder="Ceritakan singkat suasana dan keunggulan hotel ini..."></textarea>
+        </div>
+        <div class="form-field full">
+          <label>URL foto</label>
+          <input type="text" id="hotelFoto" placeholder="https://...">
+          <div class="form-hint">Kosongkan untuk memakai foto contoh otomatis.</div>
+        </div>
+        <div class="form-field">
+          <label>Harga mulai (Rp/malam) *</label>
+          <input type="number" id="hotelHarga" min="0" step="10000" required placeholder="cth. 650000">
+        </div>
+        <div class="form-field">
+          <label>Rating (1.0 – 5.0)</label>
+          <div class="rating-input">
+            <input type="range" id="hotelRating" min="1" max="5" step="0.1" value="4.5">
+            <span class="mono" id="hotelRatingVal">4.5</span>
+          </div>
+        </div>
+        <div class="form-field full">
+          <label>Fasilitas (pisahkan dengan koma)</label>
+          <input type="text" id="hotelFasilitas" placeholder="cth. Kolam infinity, Sarapan, Dekat pantai">
+        </div>
+        <div class="form-field full">
+          <div class="toggle-row">
+            <span style="font-size:13.5px;font-weight:500;">Tayang di pencarian publik</span>
+            <label class="switch"><input type="checkbox" id="hotelStatus" checked><span class="slider"></span></label>
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn" id="hotelCancelBtn">Batal</button>
+        <button type="submit" class="btn btn-solid">Simpan Hotel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= MODAL: KAMAR FORM ================= -->
+<div class="modal-backdrop" id="kamarModalBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="kamarModalTitle">Tambah Kamar</h3>
+      <button class="modal-close" id="kamarModalClose">✕</button>
+    </div>
+    <form class="modal-form" id="kamarForm">
+      <input type="hidden" id="kamarId">
+      <div class="form-grid">
+        <div class="form-field full">
+          <label>Hotel *</label>
+          <select id="kamarHotelId" required></select>
+        </div>
+        <div class="form-field">
+          <label>Nama kamar *</label>
+          <input type="text" id="kamarNama" required placeholder="cth. Kamar Taman">
+        </div>
+        <div class="form-field">
+          <label>Tipe kamar *</label>
+          <select id="kamarTipe" required>
+            <option>Standard</option>
+            <option>Deluxe</option>
+            <option>Suite</option>
+            <option>Executive</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Harga per malam (Rp) *</label>
+          <input type="number" id="kamarHarga" min="0" step="10000" required placeholder="cth. 450000">
+        </div>
+        <div class="form-field">
+          <label>Kapasitas (tamu) *</label>
+          <input type="number" id="kamarKapasitas" min="1" max="10" required value="2">
+        </div>
+        <div class="form-field full">
+          <label>Stok kamar tersedia *</label>
+          <input type="number" id="kamarStok" min="0" required value="5">
+          <div class="form-hint">Jumlah unit kamar yang tersedia. Jika 0, kamar tidak bisa dipesan.</div>
+        </div>
+        <div class="form-field full">
+          <label>Fasilitas kamar (pisahkan dengan koma)</label>
+          <input type="text" id="kamarFasilitas" placeholder="cth. AC, TV, Sarapan">
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn" id="kamarCancelBtn">Batal</button>
+        <button type="submit" class="btn btn-solid">Simpan Kamar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= MODAL: KONFIRMASI PESANAN ================= -->
+<div class="modal-backdrop" id="konfirmasiModalBackdrop">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-head">
+      <h3 id="konfirmasiModalTitle">Konfirmasi Pesanan</h3>
+      <button class="modal-close" id="konfirmasiModalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="konfirmasiDetail" style="margin-bottom:16px;"></div>
+      
+      <div id="proofSection" style="display:none;margin-bottom:16px;padding:14px;background:var(--white);border-radius:10px;border:1px solid var(--teal);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-weight:600;font-size:13px;color:var(--teal-deep);">📎 Bukti Transfer</span>
+          <span id="proofFileName" style="font-size:12px;color:var(--ink-soft);"></span>
+        </div>
+        <div id="proofPreview" style="border:1px solid var(--line);border-radius:8px;overflow:hidden;max-height:300px;display:flex;align-items:center;justify-content:center;background:var(--paper-dim);">
+          <img id="proofImage" src="" alt="Bukti Transfer" style="max-width:100%;max-height:300px;object-fit:contain;display:none;">
+          <div id="proofPlaceholder" style="padding:40px;text-align:center;color:var(--ink-soft);">
+            <div style="font-size:40px;margin-bottom:8px;">🖼️</div>
+            <div>Preview bukti transfer akan muncul di sini</div>
+            <div style="font-size:11px;margin-top:4px;">(Simulasi - file tersimpan di lokal)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label>Status Pembayaran</label>
+        <select id="konfirmasiStatus" style="width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:9px;font-size:14px;">
+          <option value="pending">Menunggu Konfirmasi</option>
+          <option value="confirmed">Lunas — Konfirmasi</option>
+          <option value="rejected">Belum Lunas — Tolak</option>
+        </select>
+      </div>
+      <div class="form-actions" style="margin-top:16px;">
+        <button type="button" class="btn" id="konfirmasiCancelBtn">Batal</button>
+        <button type="button" class="btn btn-solid" id="konfirmasiSaveBtn">Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL: LIHAT BUKTI ================= -->
+<div class="modal-backdrop" id="buktiModalBackdrop">
+  <div class="modal" style="max-width:600px;">
+    <div class="modal-head">
+      <h3>📎 Bukti Transfer</h3>
+      <button class="modal-close" id="buktiModalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="buktiDetail" style="margin-bottom:12px;"></div>
+      <div style="border:1px solid var(--line);border-radius:8px;overflow:hidden;max-height:500px;display:flex;align-items:center;justify-content:center;background:var(--paper-dim);">
+        <img id="buktiImage" src="" alt="Bukti Transfer" style="max-width:100%;max-height:500px;object-fit:contain;display:none;">
+        <div id="buktiPlaceholder" style="padding:60px;text-align:center;color:var(--ink-soft);">
+          <div style="font-size:48px;margin-bottom:12px;">🖼️</div>
+          <div style="font-size:16px;">Tidak ada bukti transfer</div>
+          <div style="font-size:13px;margin-top:6px;">Pesanan ini menggunakan metode pembayaran Cash</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--ink-soft);text-align:center;">
+        * Simulasi — bukti transfer tersimpan di lokal browser
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Berhasil disimpan ✓</div>
+
+<script>
+/* =========================================================
+   DATA (in-memory)
+========================================================= */
+const PULAU_LIST = ["Bali","Lombok","Flores","Yogyakarta","Bandung","Raja Ampat","Lainnya"];
+const DEFAULT_IMG = "https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=800&auto=format&fit=crop";
+
+let hotels = [
+  {id:1, nama:"Rumah Karang Uluwatu", lokasi:"Uluwatu, Bali", pulau:"Bali", deskripsi:"Vila tebing dengan kolam infinity menghadap laut selatan, jarak jalan kaki 5 menit ke Pantai Uluwatu.", foto:"https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?q=80&w=1000&auto=format&fit=crop", harga:850000, rating:4.9, fasilitas:["Kolam infinity","Sarapan","Dekat pantai","Wifi"], status:true},
+  {id:2, nama:"Losmen Gili Biru", lokasi:"Gili Trawangan, NTB", pulau:"Lombok", deskripsi:"Losmen keluarga tepi pantai dengan suasana santai, cocok untuk snorkeling harian.", foto:"https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?q=80&w=1000&auto=format&fit=crop", harga:420000, rating:4.7, fasilitas:["Sepeda gratis","Snorkeling","Teras pantai"], status:true},
+  {id:3, nama:"Padma Heritage Yogya", lokasi:"Malioboro, Yogyakarta", pulau:"Yogyakarta", deskripsi:"Hotel butik bergaya kolonial di jantung Malioboro, lima menit dari Titik Nol.", foto:"https://images.unsplash.com/photo-1582719508461-905c673771fd?q=80&w=1000&auto=format&fit=crop", harga:610000, rating:4.8, fasilitas:["Dekat Malioboro","Spa","Sarapan","Wifi"], status:true},
+  {id:4, nama:"Labuan Bajo Cliff House", lokasi:"Labuan Bajo, NTT", pulau:"Flores", deskripsi:"Penginapan di atas tebing dengan pemandangan gugusan pulau, titik keberangkatan tur Komodo.", foto:"https://images.unsplash.com/photo-1518733057094-95b53143d2a7?q=80&w=1000&auto=format&fit=crop", harga:980000, rating:4.9, fasilitas:["Pemandangan laut","Tur kapal","Kolam renang"], status:true},
+  {id:5, nama:"Braga Boutique Inn", lokasi:"Braga, Bandung", pulau:"Bandung", deskripsi:"Bangunan art deco yang direnovasi, di tengah kawasan kafe dan galeri seni Braga.", foto:"https://images.unsplash.com/photo-1611892440504-42a792e24d32?q=80&w=1000&auto=format&fit=crop", harga:390000, rating:4.6, fasilitas:["Kota tua","Kafe","Wifi cepat"], status:false},
+  {id:6, nama:"Raja Ampat Floating Lodge", lokasi:"Raja Ampat, Papua Barat", pulau:"Raja Ampat", deskripsi:"Pondok terapung di atas laguna jernih, akses langsung ke spot diving kelas dunia.", foto:"https://images.unsplash.com/photo-1573843981267-be1999ff37cd?q=80&w=1000&auto=format&fit=crop", harga:1450000, rating:5.0, fasilitas:["Diving spot","Full board","Perahu privat"], status:true},
+];
+
+let kamar = [
+  {id:1, hotelId:1, nama:"Kamar Karang", tipe:"Standard", harga:850000, kapasitas:2, stok:4, fasilitas:["AC","TV","Sarapan"]},
+  {id:2, hotelId:1, nama:"Suite Tebing", tipe:"Suite", harga:1350000, kapasitas:3, stok:2, fasilitas:["AC","TV","Kolam privat","Sarapan"]},
+  {id:3, hotelId:2, nama:"Kamar Pantai", tipe:"Standard", harga:420000, kapasitas:2, stok:6, fasilitas:["Kipas angin","Teras"]},
+  {id:4, hotelId:3, nama:"Deluxe Malioboro", tipe:"Deluxe", harga:610000, kapasitas:2, stok:5, fasilitas:["AC","TV","Sarapan"]},
+  {id:5, hotelId:3, nama:"Suite Keraton", tipe:"Suite", harga:990000, kapasitas:4, stok:2, fasilitas:["AC","TV","Bathtub","Sarapan"]},
+  {id:6, hotelId:4, nama:"Cliff View Deluxe", tipe:"Deluxe", harga:980000, kapasitas:2, stok:3, fasilitas:["AC","Pemandangan laut","Sarapan"]},
+  {id:7, hotelId:6, nama:"Lodge Terapung", tipe:"Executive", harga:1450000, kapasitas:2, stok:3, fasilitas:["Full board","Peralatan snorkeling"]},
+];
+
+// Data pesanan
+let bookings = [];
+
+// Counter
+let hotelIdCounter = 7;
+let kamarIdCounter = 8;
+let currentDetailHotelId = null;
+let currentPesananId = null;
+
+const fmt = n => "Rp " + Number(n).toLocaleString("id-ID");
+
+/* =========================================================
+   LOAD BOOKINGS DARI LOCALSTORAGE
+========================================================= */
+function loadBookingsFromStorage(){
+  const stored = JSON.parse(localStorage.getItem("labuh_bookings") || "[]");
+  bookings = stored.map(b => ({
+    ...b,
+    status: b.status || "pending",
+    statusLabel: b.statusLabel || "Menunggu Konfirmasi"
+  }));
+}
+loadBookingsFromStorage();
+
+/* =========================================================
+   SAVE BOOKINGS KE LOCALSTORAGE
+========================================================= */
+function saveBookingsToStorage(){
+  localStorage.setItem("labuh_bookings", JSON.stringify(bookings));
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+document.querySelectorAll(".side-link").forEach(btn=>{
+  btn.addEventListener("click", ()=> goToView(btn.dataset.view));
+});
+document.querySelectorAll("[data-goto]").forEach(el=>{
+  el.addEventListener("click", ()=> goToView(el.dataset.goto));
+});
+
+function goToView(view){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.getElementById("view-"+view).classList.add("active");
+  document.querySelectorAll(".side-link").forEach(b=>b.classList.toggle("active", b.dataset.view===view));
+  if(view==="dashboard") renderDashboard();
+  if(view==="pesanan") renderPesananTable();
+  if(view==="hotel") renderHotelTable();
+  if(view==="kamar") renderKamarTable();
+  if(view==="search") renderSearch();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* =========================================================
+   TOAST
+========================================================= */
+function showToast(msg, isErr){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.toggle("err", !!isErr);
+  t.classList.add("show");
+  setTimeout(()=> t.classList.remove("show"), 2600);
+}
+
+/* =========================================================
+   DASHBOARD
+========================================================= */
+function renderDashboard(){
+  const totalHotel = hotels.length;
+  const aktif = hotels.filter(h=>h.status).length;
+  const totalKamar = kamar.length;
+  const totalStok = kamar.reduce((a,k)=>a+Number(k.stok),0);
+  const pendingOrders = bookings.filter(b => b.status === "pending").length;
+  const transferOrders = bookings.filter(b => b.paymentMethod === "transfer").length;
+  
+  document.getElementById("statGrid").innerHTML = `
+    <div class="stat-card"><div class="num mono">${totalHotel}</div><div class="lbl">total hotel terdaftar</div></div>
+    <div class="stat-card"><div class="num mono">${aktif}</div><div class="lbl">hotel tayang publik</div></div>
+    <div class="stat-card"><div class="num mono">${totalKamar}</div><div class="lbl">tipe kamar dikelola</div></div>
+    <div class="stat-card"><div class="num mono">${totalStok}</div><div class="lbl">unit kamar tersedia</div></div>
+  `;
+}
+
+/* =========================================================
+   PESANAN MASUK
+========================================================= */
+function renderPesananTable(){
+  const statusFilter = document.getElementById("pesananStatusFilter").value;
+  const paymentFilter = document.getElementById("pesananPaymentFilter").value;
+  
+  let list = bookings;
+  if(statusFilter) {
+    list = list.filter(b => b.status === statusFilter);
+  }
+  if(paymentFilter) {
+    list = list.filter(b => b.paymentMethod === paymentFilter);
+  }
+  list = list.sort((a,b) => new Date(b.bookedAt) - new Date(a.bookedAt));
+  
+  const body = document.getElementById("pesananTableBody");
+  if(list.length===0){
+    body.innerHTML = `<tr><td colspan="8"><div class="empty-state"><h3>Belum ada pesanan</h3><p>Pesanan dari tamu akan muncul di sini.</p></div></td></tr>`;
+    return;
+  }
+  
+  body.innerHTML = list.map(b => {
+    const statusClass = b.status === "confirmed" ? "aktif" : b.status === "rejected" ? "nonaktif" : "pulau";
+    const statusDisplay = b.status === "confirmed" ? "✓ Dikonfirmasi" : b.status === "rejected" ? "✗ Ditolak" : "⏳ Menunggu";
+    const paymentDisplay = b.paymentMethod === "transfer" ? "💳 Transfer" : "💵 Cash";
+    const hasProof = b.paymentMethod === "transfer" && b.proofFile;
+    
+    return `
+    <tr>
+      <td>
+        <div class="cell-title">${b.email || "Tamu"}</div>
+        <div class="cell-sub">${b.guest || "2"} tamu · ${b.roomCount || 1} kamar</div>
+        ${b.extraBedCount > 0 ? `<div class="cell-sub" style="color:var(--brass);">🛏️ +${b.extraBedCount} extra bed</div>` : ''}
+      </td>
+      <td>
+        <div class="cell-title">${b.hotelName}</div>
+        <div class="cell-sub">${b.loc || ""}</div>
+      </td>
+      <td>${b.room || "Kamar Standar"}</td>
+      <td>
+        <div>${b.checkIn || "-"}</div>
+        <div class="cell-sub">${b.nights || 1} malam</div>
+      </td>
+      <td class="mono">${fmt(b.total || 0)}</td>
+      <td>
+        <span style="font-size:12px;font-weight:500;">${paymentDisplay}</span>
+        ${hasProof ? `<button class="icon-btn" title="Lihat bukti transfer" onclick="viewBuktiTransfer(${b.id})" style="border-color:var(--teal);color:var(--teal);margin-left:4px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9v6"/><path d="M14 15v-4"/></svg>
+        </button>` : ''}
+      </td>
+      <td><span class="badge ${statusClass}">${statusDisplay}</span></td>
+      <td>
+        <div class="row-actions">
+          ${b.status === "pending" ? `
+            <button class="icon-btn" title="Konfirmasi" onclick="openKonfirmasiModal(${b.id})" style="border-color:var(--teal);color:var(--teal);">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            </button>
+          ` : `
+            <button class="icon-btn" title="Ubah status" onclick="openKonfirmasiModal(${b.id})">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+          `}
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+document.getElementById("pesananStatusFilter").addEventListener("change", renderPesananTable);
+document.getElementById("pesananPaymentFilter").addEventListener("change", renderPesananTable);
+
+/* =========================================================
+   KONFIRMASI PESANAN MODAL
+========================================================= */
+function openKonfirmasiModal(id){
+  const b = bookings.find(x => x.id === id);
+  if(!b) return;
+  currentPesananId = id;
+  
+  const extraBedInfo = b.extraBedCount > 0 ? `<div style="color:var(--brass);font-size:13px;">🛏️ Extra bed: ${b.extraBedCount} bed (${fmt(b.extraBedTotal || 0)})</div>` : '';
+  
+  document.getElementById("konfirmasiModalTitle").textContent = "Konfirmasi Pesanan";
+  document.getElementById("konfirmasiDetail").innerHTML = `
+    <div style="display:grid;gap:8px;font-size:14px;">
+      <div><strong>Hotel:</strong> ${b.hotelName}</div>
+      <div><strong>Kamar:</strong> ${b.room || "Kamar Standar"} (${b.roomCount || 1} kamar)</div>
+      <div><strong>Pemesan:</strong> ${b.email || "Tamu"} (${b.guest || "2"} tamu)</div>
+      ${extraBedInfo}
+      <div><strong>Check-in:</strong> ${b.checkIn || "-"} → ${b.checkOut || "-"}</div>
+      <div><strong>Total:</strong> <span class="mono" style="font-weight:600;font-size:16px;color:var(--teal-deep);">${fmt(b.total || 0)}</span></div>
+      <div><strong>Metode Bayar:</strong> ${b.paymentMethod === "transfer" ? "💳 Transfer Bank" : "💵 Cash"}</div>
+      ${b.proofFile ? `<div><strong>📎 Bukti Transfer:</strong> ${b.proofFile}</div>` : ''}
+      <div><strong>Status saat ini:</strong> ${b.status === "confirmed" ? "✓ Dikonfirmasi" : b.status === "rejected" ? "✗ Ditolak" : "⏳ Menunggu Konfirmasi"}</div>
+    </div>
+  `;
+  
+  const proofSection = document.getElementById("proofSection");
+  if (b.paymentMethod === "transfer" && b.proofFile) {
+    proofSection.style.display = "block";
+    document.getElementById("proofFileName").textContent = b.proofFile;
+    document.getElementById("proofImage").style.display = "none";
+    document.getElementById("proofPlaceholder").style.display = "block";
+    document.getElementById("proofPlaceholder").innerHTML = `
+      <div style="font-size:40px;margin-bottom:8px;">📎</div>
+      <div>${b.proofFile}</div>
+      <div style="font-size:11px;margin-top:4px;color:var(--teal-deep);">Klik tombol "Lihat Bukti" di tabel untuk preview</div>
+    `;
+  } else {
+    proofSection.style.display = "none";
+  }
+  
+  document.getElementById("konfirmasiStatus").value = b.status || "pending";
+  document.getElementById("konfirmasiModalBackdrop").classList.add("open");
+}
+
+document.getElementById("konfirmasiModalClose").addEventListener("click", ()=> {
+  document.getElementById("konfirmasiModalBackdrop").classList.remove("open");
+});
+document.getElementById("konfirmasiCancelBtn").addEventListener("click", ()=> {
+  document.getElementById("konfirmasiModalBackdrop").classList.remove("open");
+});
+
+document.getElementById("konfirmasiSaveBtn").addEventListener("click", ()=>{
+  const newStatus = document.getElementById("konfirmasiStatus").value;
+  const b = bookings.find(x => x.id === currentPesananId);
+  if(!b) return;
+  
+  b.status = newStatus;
+  b.statusLabel = newStatus === "confirmed" ? "Dikonfirmasi (Lunas)" : 
+                  newStatus === "rejected" ? "Ditolak (Belum Lunas)" : "Menunggu Konfirmasi";
+  
+  // Jika dikonfirmasi, kurangi stok kamar
+  if (newStatus === "confirmed") {
+    // Cari kamar yang sesuai dengan pesanan
+    const hotel = hotels.find(h => h.nama === b.hotelName);
+    if (hotel) {
+      const room = kamar.find(k => k.hotelId === hotel.id && k.nama === b.room);
+      if (room) {
+        const bookedRooms = b.roomCount || 1;
+        if (room.stok >= bookedRooms) {
+          room.stok = room.stok - bookedRooms;
+          showToast(`Stok kamar "${room.nama}" berkurang ${bookedRooms} unit. Sisa ${room.stok} unit.`);
+        } else {
+          showToast(`Stok kamar tidak mencukupi! Tersisa ${room.stok} unit.`, true);
+          return;
+        }
+      }
+    }
+  }
+  
+  saveBookingsToStorage();
+  document.getElementById("konfirmasiModalBackdrop").classList.remove("open");
+  renderPesananTable();
+  renderDashboard();
+  renderKamarTable();
+  showToast(`Pesanan ${newStatus === "confirmed" ? "dikonfirmasi" : "ditolak"} ✓`);
+});
+
+/* =========================================================
+   LIHAT BUKTI TRANSFER
+========================================================= */
+function viewBuktiTransfer(id){
+  const b = bookings.find(x => x.id === id);
+  if(!b) return;
+  
+  document.getElementById("buktiDetail").innerHTML = `
+    <div style="display:grid;gap:4px;font-size:13px;">
+      <div><strong>Pesanan:</strong> ${b.hotelName}</div>
+      <div><strong>Pemesan:</strong> ${b.email || "Tamu"}</div>
+      <div><strong>Total:</strong> ${fmt(b.total)}</div>
+      <div><strong>File:</strong> ${b.proofFile || "Tidak ada file"}</div>
+    </div>
+  `;
+  
+  const img = document.getElementById("buktiImage");
+  const placeholder = document.getElementById("buktiPlaceholder");
+  
+  if (b.paymentMethod === "transfer" && b.proofFile) {
+    img.style.display = "none";
+    placeholder.style.display = "block";
+    placeholder.innerHTML = `
+      <div style="font-size:48px;margin-bottom:12px;">📎</div>
+      <div style="font-size:16px;font-weight:600;color:var(--teal-deep);">${b.proofFile}</div>
+      <div style="font-size:13px;margin-top:8px;color:var(--ink-soft);">Bukti transfer dari ${b.email}</div>
+      <div style="font-size:12px;margin-top:4px;color:var(--ink-soft);">Total pembayaran: ${fmt(b.total)}</div>
+      <div style="font-size:11px;margin-top:12px;padding:8px 12px;background:rgba(198,154,58,0.12);border-radius:6px;color:var(--brass);">
+        ⚠️ Simulasi: File tersimpan di lokal browser.<br>
+        Pada implementasi nyata, file akan diupload ke server.
+      </div>
+    `;
+  } else {
+    img.style.display = "none";
+    placeholder.style.display = "block";
+    placeholder.innerHTML = `
+      <div style="font-size:48px;margin-bottom:12px;">💵</div>
+      <div style="font-size:16px;">Pembayaran Cash</div>
+      <div style="font-size:13px;margin-top:6px;color:var(--ink-soft);">Tidak ada bukti transfer untuk pesanan ini</div>
+    `;
+  }
+  
+  document.getElementById("buktiModalBackdrop").classList.add("open");
+}
+
+document.getElementById("buktiModalClose").addEventListener("click", ()=> {
+  document.getElementById("buktiModalBackdrop").classList.remove("open");
+});
+document.getElementById("buktiModalBackdrop").addEventListener("click", (e)=>{
+  if(e.target === document.getElementById("buktiModalBackdrop")) {
+    document.getElementById("buktiModalBackdrop").classList.remove("open");
+  }
+});
+
+/* =========================================================
+   CRUD HOTEL
+========================================================= */
+function fillPulauFilters(){
+  const hotelFilter = document.getElementById("hotelPulauFilter");
+  const searchFilter = document.getElementById("searchPulau");
+  [hotelFilter, searchFilter].forEach(sel=>{
+    PULAU_LIST.forEach(p=>{
+      const opt = document.createElement("option");
+      opt.value = p; opt.textContent = p;
+      sel.appendChild(opt);
+    });
+  });
+}
+fillPulauFilters();
+
+function renderHotelTable(){
+  const kw = document.getElementById("hotelSearchInput").value.trim().toLowerCase();
+  const pulau = document.getElementById("hotelPulauFilter").value;
+  let list = hotels.filter(h=>{
+    const matchKw = !kw || h.nama.toLowerCase().includes(kw) || h.lokasi.toLowerCase().includes(kw);
+    const matchPulau = !pulau || h.pulau === pulau;
+    return matchKw && matchPulau;
+  });
+  const body = document.getElementById("hotelTableBody");
+  if(list.length===0){
+    body.innerHTML = `<tr><td colspan="6"><div class="empty-state"><h3>Belum ada hotel</h3><p>Coba ubah kata kunci atau tambah hotel baru.</p></div></td></tr>`;
+    return;
+  }
+  body.innerHTML = list.map(h=>`
+    <tr>
+      <td>
+        <div class="cell-name">
+          <img class="cell-thumb" src="${h.foto||DEFAULT_IMG}" alt="">
+          <div>
+            <div class="cell-title">${h.nama}</div>
+            <div class="cell-sub">${h.lokasi}</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="badge pulau">${h.pulau}</span></td>
+      <td class="mono">${fmt(h.harga)}</td>
+      <td><span class="mono">★ ${Number(h.rating).toFixed(1)}</span></td>
+      <td><span class="badge ${h.status?'aktif':'nonaktif'}">${h.status?'Aktif':'Nonaktif'}</span></td>
+      <td>
+        <div class="row-actions">
+          <button class="icon-btn" title="Lihat detail" onclick="viewHotelDetail(${h.id})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button class="icon-btn" title="Ubah" onclick="openHotelModal(${h.id})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <button class="icon-btn danger" title="Hapus" onclick="deleteHotel(${h.id})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+document.getElementById("hotelSearchInput").addEventListener("input", renderHotelTable);
+document.getElementById("hotelPulauFilter").addEventListener("change", renderHotelTable);
+
+function openHotelModal(id){
+  const backdrop = document.getElementById("hotelModalBackdrop");
+  const form = document.getElementById("hotelForm");
+  form.reset();
+  if(id){
+    const h = hotels.find(x=>x.id===id);
+    document.getElementById("hotelModalTitle").textContent = "Ubah Hotel";
+    document.getElementById("hotelId").value = h.id;
+    document.getElementById("hotelNama").value = h.nama;
+    document.getElementById("hotelLokasi").value = h.lokasi;
+    document.getElementById("hotelPulau").value = h.pulau;
+    document.getElementById("hotelDesk").value = h.deskripsi||"";
+    document.getElementById("hotelFoto").value = h.foto||"";
+    document.getElementById("hotelHarga").value = h.harga;
+    document.getElementById("hotelRating").value = h.rating;
+    document.getElementById("hotelRatingVal").textContent = Number(h.rating).toFixed(1);
+    document.getElementById("hotelFasilitas").value = (h.fasilitas||[]).join(", ");
+    document.getElementById("hotelStatus").checked = h.status;
+  } else {
+    document.getElementById("hotelModalTitle").textContent = "Tambah Hotel";
+    document.getElementById("hotelId").value = "";
+    document.getElementById("hotelRatingVal").textContent = "4.5";
+  }
+  backdrop.classList.add("open");
+}
+document.getElementById("addHotelBtn").addEventListener("click", ()=> openHotelModal(null));
+document.getElementById("hotelModalClose").addEventListener("click", ()=> document.getElementById("hotelModalBackdrop").classList.remove("open"));
+document.getElementById("hotelCancelBtn").addEventListener("click", ()=> document.getElementById("hotelModalBackdrop").classList.remove("open"));
+document.getElementById("hotelRating").addEventListener("input", e=>{
+  document.getElementById("hotelRatingVal").textContent = Number(e.target.value).toFixed(1);
+});
+
+document.getElementById("hotelForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const id = document.getElementById("hotelId").value;
+  const data = {
+    nama: document.getElementById("hotelNama").value.trim(),
+    lokasi: document.getElementById("hotelLokasi").value.trim(),
+    pulau: document.getElementById("hotelPulau").value,
+    deskripsi: document.getElementById("hotelDesk").value.trim(),
+    foto: document.getElementById("hotelFoto").value.trim() || DEFAULT_IMG,
+    harga: Number(document.getElementById("hotelHarga").value),
+    rating: Number(document.getElementById("hotelRating").value),
+    fasilitas: document.getElementById("hotelFasilitas").value.split(",").map(s=>s.trim()).filter(Boolean),
+    status: document.getElementById("hotelStatus").checked,
+  };
+  if(!data.nama || !data.lokasi || !data.harga){
+    showToast("Lengkapi nama, lokasi, dan harga terlebih dahulu.", true);
+    return;
+  }
+  if(id){
+    const idx = hotels.findIndex(h=>h.id===Number(id));
+    hotels[idx] = {...hotels[idx], ...data};
+    showToast("Perubahan hotel berhasil disimpan ✓");
+  } else {
+    hotelIdCounter++;
+    hotels.push({id:hotelIdCounter, ...data});
+    showToast("Hotel baru berhasil ditambahkan ✓");
+  }
+  document.getElementById("hotelModalBackdrop").classList.remove("open");
+  renderHotelTable();
+  refreshKamarHotelOptions();
+});
+
+function deleteHotel(id){
+  const h = hotels.find(x=>x.id===id);
+  const relatedRooms = kamar.filter(k=>k.hotelId===id).length;
+  const msg = relatedRooms > 0
+    ? `Hapus "${h.nama}"? ${relatedRooms} data kamar terkait juga akan terhapus.`
+    : `Hapus "${h.nama}"? Tindakan ini tidak bisa dibatalkan.`;
+  if(!confirm(msg)) return;
+  hotels = hotels.filter(x=>x.id!==id);
+  kamar = kamar.filter(k=>k.hotelId!==id);
+  showToast("Hotel berhasil dihapus ✓");
+  renderHotelTable();
+  refreshKamarHotelOptions();
+}
+
+/* =========================================================
+   CRUD KAMAR dengan Stok
+========================================================= */
+function refreshKamarHotelOptions(){
+  const selects = [document.getElementById("kamarHotelId"), document.getElementById("kamarHotelFilter")];
+  selects.forEach(sel=>{
+    const keepFirst = sel.id === "kamarHotelFilter";
+    const currentVal = sel.value;
+    sel.innerHTML = keepFirst ? `<option value="">Semua hotel</option>` : "";
+    hotels.forEach(h=>{
+      const opt = document.createElement("option");
+      opt.value = h.id; opt.textContent = h.nama;
+      sel.appendChild(opt);
+    });
+    sel.value = currentVal;
+  });
+}
+refreshKamarHotelOptions();
+
+function getStokStatus(stok){
+  if(stok === 0) return { class: 'stok-habis', label: '❌ Habis' };
+  if(stok <= 2) return { class: 'stok-terbatas', label: '⚠️ Terbatas' };
+  return { class: 'stok-tersedia', label: '✅ Tersedia' };
+}
+
+function renderKamarTable(){
+  const kw = document.getElementById("kamarSearchInput").value.trim().toLowerCase();
+  const hotelFilter = document.getElementById("kamarHotelFilter").value;
+  let list = kamar.filter(k=>{
+    const matchKw = !kw || k.nama.toLowerCase().includes(kw);
+    const matchHotel = !hotelFilter || k.hotelId === Number(hotelFilter);
+    return matchKw && matchHotel;
+  });
+  
+  // Urutkan berdasarkan stok (yang habis di bawah)
+  list = list.sort((a,b) => {
+    if (a.stok === 0 && b.stok > 0) return 1;
+    if (a.stok > 0 && b.stok === 0) return -1;
+    return 0;
+  });
+  
+  const body = document.getElementById("kamarTableBody");
+  if(list.length===0){
+    body.innerHTML = `<tr><td colspan="8"><div class="empty-state"><h3>Belum ada kamar</h3><p>Tambahkan tipe kamar untuk hotel yang dipilih.</p></div></td></tr>`;
+    return;
+  }
+  
+  body.innerHTML = list.map(k=>{
+    const h = hotels.find(x=>x.id===k.hotelId);
+    const stokInfo = getStokStatus(k.stok);
+    const stokDisplay = k.stok === 0 ? '0 unit' : `${k.stok} unit`;
+    
+    return `
+    <tr style="${k.stok === 0 ? 'opacity:0.6;' : ''}">
+      <td>
+        <div class="cell-title">${k.nama}</div>
+        <div class="cell-sub">${(k.fasilitas||[]).slice(0,3).join(" · ")}</div>
+      </td>
+      <td>${h ? h.nama : '<span style="color:var(--red);">Hotel dihapus</span>'}</td>
+      <td><span class="badge pulau">${k.tipe}</span></td>
+      <td class="mono">${fmt(k.harga)}</td>
+      <td>${k.kapasitas} tamu</td>
+      <td>
+        <span class="mono">${stokDisplay}</span>
+        <div class="stok-indicator ${stokInfo.class}">${stokInfo.label}</div>
+      </td>
+      <td>
+        ${k.stok === 0 ? 
+          '<span class="stok-badge habis">HABIS</span>' : 
+          k.stok <= 2 ? 
+          '<span class="stok-badge sedikit">SEDIKIT</span>' : 
+          '<span class="stok-badge banyak">TERSEDIA</span>'
+        }
+      </td>
+      <td>
+        <div class="row-actions">
+          <button class="icon-btn" title="Ubah" onclick="openKamarModal(${k.id})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <button class="icon-btn danger" title="Hapus" onclick="deleteKamar(${k.id})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0-1 14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L4 6"/></svg>
+          </button>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+document.getElementById("kamarSearchInput").addEventListener("input", renderKamarTable);
+document.getElementById("kamarHotelFilter").addEventListener("change", renderKamarTable);
+
+function openKamarModal(id){
+  if(hotels.length===0){
+    showToast("Tambahkan hotel terlebih dahulu sebelum membuat kamar.", true);
+    return;
+  }
+  const backdrop = document.getElementById("kamarModalBackdrop");
+  const form = document.getElementById("kamarForm");
+  form.reset();
+  if(id){
+    const k = kamar.find(x=>x.id===id);
+    document.getElementById("kamarModalTitle").textContent = "Ubah Kamar";
+    document.getElementById("kamarId").value = k.id;
+    document.getElementById("kamarHotelId").value = k.hotelId;
+    document.getElementById("kamarNama").value = k.nama;
+    document.getElementById("kamarTipe").value = k.tipe;
+    document.getElementById("kamarHarga").value = k.harga;
+    document.getElementById("kamarKapasitas").value = k.kapasitas;
+    document.getElementById("kamarStok").value = k.stok;
+    document.getElementById("kamarFasilitas").value = (k.fasilitas||[]).join(", ");
+  } else {
+    document.getElementById("kamarModalTitle").textContent = "Tambah Kamar";
+    document.getElementById("kamarId").value = "";
+    document.getElementById("kamarStok").value = 5;
+  }
+  backdrop.classList.add("open");
+}
+document.getElementById("addKamarBtn").addEventListener("click", ()=> openKamarModal(null));
+document.getElementById("kamarModalClose").addEventListener("click", ()=> document.getElementById("kamarModalBackdrop").classList.remove("open"));
+document.getElementById("kamarCancelBtn").addEventListener("click", ()=> document.getElementById("kamarModalBackdrop").classList.remove("open"));
+
+document.getElementById("kamarForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const id = document.getElementById("kamarId").value;
+  const stokValue = parseInt(document.getElementById("kamarStok").value);
+  
+  const data = {
+    hotelId: Number(document.getElementById("kamarHotelId").value),
+    nama: document.getElementById("kamarNama").value.trim(),
+    tipe: document.getElementById("kamarTipe").value,
+    harga: Number(document.getElementById("kamarHarga").value),
+    kapasitas: Number(document.getElementById("kamarKapasitas").value),
+    stok: stokValue,
+    fasilitas: document.getElementById("kamarFasilitas").value.split(",").map(s=>s.trim()).filter(Boolean),
+  };
+  
+  if(!data.hotelId || !data.nama || !data.harga){
+    showToast("Lengkapi hotel, nama kamar, dan harga terlebih dahulu.", true);
+    return;
+  }
+  
+  if(stokValue < 0) {
+    showToast("Stok tidak boleh negatif.", true);
+    return;
+  }
+  
+  if(id){
+    const idx = kamar.findIndex(k=>k.id===Number(id));
+    // Cek apakah ada pesanan yang sudah dikonfirmasi untuk kamar ini
+    // Jika stok dikurangi dan ada pesanan pending, peringatkan
+    const existingRooms = kamar[idx];
+    if (existingRooms && stokValue < existingRooms.stok) {
+      const relatedBookings = bookings.filter(b => 
+        b.hotelName === hotels.find(h => h.id === data.hotelId)?.nama &&
+        b.room === data.nama &&
+        b.status === "pending"
+      );
+      if (relatedBookings.length > 0) {
+        if(!confirm(`Ada ${relatedBookings.length} pesanan pending untuk kamar ini. Yakin ingin mengurangi stok?`)) {
+          return;
+        }
+      }
+    }
+    kamar[idx] = {...kamar[idx], ...data};
+    showToast("Perubahan kamar berhasil disimpan ✓");
+  } else {
+    kamarIdCounter++;
+    kamar.push({id:kamarIdCounter, ...data});
+    showToast("Kamar baru berhasil ditambahkan ✓");
+  }
+  document.getElementById("kamarModalBackdrop").classList.remove("open");
+  renderKamarTable();
+});
+
+function deleteKamar(id){
+  const k = kamar.find(x=>x.id===id);
+  // Cek apakah ada pesanan yang menggunakan kamar ini
+  const hotel = hotels.find(h => h.id === k.hotelId);
+  const relatedBookings = bookings.filter(b => 
+    b.hotelName === hotel?.nama && 
+    b.room === k.nama && 
+    (b.status === "pending" || b.status === "confirmed")
+  );
+  
+  let confirmMsg = `Hapus kamar "${k.nama}"?`;
+  if (relatedBookings.length > 0) {
+    confirmMsg += `\n\n⚠️ Ada ${relatedBookings.length} pesanan yang menggunakan kamar ini. Menghapus kamar akan mempengaruhi data pesanan tersebut.`;
+  }
+  confirmMsg += `\n\nTindakan ini tidak bisa dibatalkan.`;
+  
+  if(!confirm(confirmMsg)) return;
+  
+  kamar = kamar.filter(x=>x.id!==id);
+  
+  // Update pesanan yang menggunakan kamar ini menjadi "rejected"
+  if (relatedBookings.length > 0) {
+    bookings.forEach(b => {
+      if (b.hotelName === hotel?.nama && b.room === k.nama && b.status === "pending") {
+        b.status = "rejected";
+        b.statusLabel = "Ditolak (Kamar dihapus)";
+      }
+    });
+    saveBookingsToStorage();
+    renderPesananTable();
+    showToast(`Kamar dihapus. ${relatedBookings.length} pesanan pending otomatis ditolak.`);
+  } else {
+    showToast("Kamar berhasil dihapus ✓");
+  }
+  
+  renderKamarTable();
+}
+
+/* =========================================================
+   PENCARIAN HOTEL (publik)
+========================================================= */
+function renderSearch(){
+  const kw = document.getElementById("searchKeyword").value.trim().toLowerCase();
+  const pulau = document.getElementById("searchPulau").value;
+  const maxPrice = document.getElementById("searchMaxPrice").value;
+  const sort = document.getElementById("searchSort").value;
+
+  let list = hotels.filter(h=>{
+    if(!h.status) return false;
+    const matchKw = !kw || h.nama.toLowerCase().includes(kw) || h.lokasi.toLowerCase().includes(kw);
+    const matchPulau = !pulau || h.pulau === pulau;
+    const matchPrice = !maxPrice || h.harga <= Number(maxPrice);
+    return matchKw && matchPulau && matchPrice;
+  });
+
+  if(sort==="price-asc") list = list.sort((a,b)=>a.harga-b.harga);
+  else if(sort==="price-desc") list = list.sort((a,b)=>b.harga-a.harga);
+  else list = list.sort((a,b)=>b.rating-a.rating);
+
+  document.getElementById("searchResultCount").textContent = `${list.length} hotel ditemukan`;
+  const grid = document.getElementById("searchResults");
+  if(list.length===0){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><h3>Tidak ada hasil</h3><p>Coba ubah kata kunci atau filter pencarian.</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(h=>`
+    <div class="hotel-card" onclick="viewHotelDetail(${h.id})">
+      <div class="img">
+        <img src="${h.foto||DEFAULT_IMG}" alt="${h.nama}">
+        <div class="badge-pulau">${h.pulau}</div>
+      </div>
+      <div class="body">
+        <div class="top">
+          <div>
+            <div class="name">${h.nama}</div>
+            <div class="loc">${h.lokasi}</div>
+          </div>
+          <div class="rating">★ ${Number(h.rating).toFixed(1)}</div>
+        </div>
+        <div class="foot">
+          <div class="price"><div class="num">${fmt(h.harga)}</div><div class="per">per malam</div></div>
+          <button class="btn btn-sm btn-ghost" onclick="event.stopPropagation(); viewHotelDetail(${h.id})">Lihat detail</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+}
+["searchKeyword"].forEach(id=> document.getElementById(id).addEventListener("input", renderSearch));
+["searchPulau","searchMaxPrice","searchSort"].forEach(id=> document.getElementById(id).addEventListener("change", renderSearch));
+document.getElementById("searchGoBtn").addEventListener("click", renderSearch);
+
+/* =========================================================
+   DETAIL HOTEL
+========================================================= */
+function viewHotelDetail(id){
+  currentDetailHotelId = id;
+  const h = hotels.find(x=>x.id===id);
+  if(!h) return;
+  document.getElementById("detailImg").src = h.foto||DEFAULT_IMG;
+  document.getElementById("detailPulau").textContent = h.pulau;
+  document.getElementById("detailName").textContent = h.nama;
+  document.getElementById("detailLoc").textContent = h.lokasi;
+  document.getElementById("detailDesc").textContent = h.deskripsi || "Belum ada deskripsi untuk hotel ini.";
+  document.getElementById("detailAmen").innerHTML = (h.fasilitas||[]).map(a=>`<span>${a}</span>`).join("") || `<span>Belum ada data fasilitas</span>`;
+  document.getElementById("detailRatingBig").textContent = "★ " + Number(h.rating).toFixed(1);
+
+  const rooms = kamar.filter(k=>k.hotelId===id);
+  const fromPrice = rooms.length ? Math.min(...rooms.map(r=>r.harga)) : h.harga;
+  document.getElementById("detailFromPrice").textContent = fmt(fromPrice) + " / malam";
+
+  const roomsWrap = document.getElementById("detailRooms");
+  roomsWrap.innerHTML = rooms.length ? rooms.map(r=>`
+    <div class="room-card" style="${r.stok === 0 ? 'opacity:0.5;' : ''}">
+      <div>
+        <div class="rname">${r.nama} <span style="font-weight:400;color:var(--ink-soft);">· ${r.tipe}</span></div>
+        <div class="rmeta">${r.kapasitas} tamu · ${(r.fasilitas||[]).join(", ") || "Fasilitas standar"}</div>
+        <div class="rstock">${r.stok > 0 ? `${r.stok} unit tersedia` : '❌ Stok habis'}</div>
+      </div>
+      <div class="rprice">${fmt(r.harga)}</div>
+    </div>
+  `).join("") : `<div class="empty-state"><h3>Belum ada kamar</h3><p>Tambahkan tipe kamar untuk hotel ini di menu Kelola Kamar.</p></div>`;
+
+  goToView("detail");
+}
+document.getElementById("detailBackBtn").addEventListener("click", ()=> goToView("search"));
+
+/* =========================================================
+   SESI ADMIN & LOGOUT
+========================================================= */
+(function(){
+  const session = JSON.parse(localStorage.getItem("labuh_session") || "null");
+  if(session){
+    document.getElementById("sideAdminName").textContent = "Masuk sebagai " + session.name;
+  }
+})();
+document.getElementById("logoutBtn").addEventListener("click", ()=>{
+  localStorage.removeItem("labuh_session");
+  window.location.href = "labuh-login.html";
+});
+
+/* =========================================================
+   INIT
+========================================================= */
+renderDashboard();
+renderPesananTable();
+renderHotelTable();
+renderKamarTable();
+renderSearch();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[
+    {
+        "id": 1,
+        "name": "Admin Labuh",
+        "email": "admin@labuh.com",
+        "password": "$2y$10$BxHfTpZQ9yZ8wX7v6u5t4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3",
+        "role": "admin",
+        "created_at": "2026-01-01 10:00:00"
+    },
+    {
+        "id": 2,
+        "name": "Tamu Labuh",
+        "email": "tamu@labuh.com",
+        "password": "$2y$10$CxHfTpZQ9yZ8wX7v6u5t4e3d2c1b0a9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3",
+        "role": "user",
+        "created_at": "2026-01-01 10:00:00"
+    }
+]

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Labuh — Dashboard Saya</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="labuh-style.css">
+</head>
+<body class="page-dashboard">
+
+<script>
+/* =========================================================
+   PROTEKSI SESI — hanya tamu (bukan admin) yang boleh membuka halaman ini
+========================================================= */
+(function(){
+  const session = JSON.parse(localStorage.getItem("labuh_session") || "null");
+  if(!session){
+    window.location.replace("labuh-login.html?redirect=labuh-user-dashboard.html");
+    return;
+  }
+  if(session.role === "admin"){
+    window.location.replace("labuh-admin.html");
+  }
+})();
+</script>
+
+<div class="app">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" width="24" height="24"><path d="M4 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0" stroke="#C69A3A" stroke-width="1.6" stroke-linecap="round"/><path d="M12 3v9M12 12l4-2M12 12l-4-2" stroke="#EFE7D8" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <div>Labuh<small>Akun Tamu</small></div>
+    </div>
+    <nav class="side-nav">
+      <button class="side-link active" data-view="ringkasan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Ringkasan
+      </button>
+      <button class="side-link" data-view="pesanan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        Pesanan saya
+      </button>
+      <button class="side-link" data-view="profil">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c1.6-3.6 4.4-5.4 7.5-5.4s5.9 1.8 7.5 5.4"/></svg>
+        Profil
+      </button>
+      <a class="side-link" href="index.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        Cari penginapan
+      </a>
+    </nav>
+    <div class="side-foot">
+      <div class="side-user">
+        <div class="avatar" id="sideAvatar">--</div>
+        <div>
+          <div class="name" id="sideName">—</div>
+          <div class="role">Akun tamu</div>
+        </div>
+      </div>
+      <button id="logoutBtn">Keluar dari akun</button>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+
+    <!-- ---------- RINGKASAN ---------- -->
+    <div class="view active" id="viewRingkasan">
+      <div class="page-head">
+        <div>
+          <div class="crumb">Dashboard Tamu</div>
+          <h1 id="greetTitle">Halo 👋</h1>
+          <p>Ini bukan halaman utama Labuh — di sinilah kamu memantau pesanan dan akunmu.</p>
+        </div>
+        <a href="index.html" class="btn btn-solid">Cari penginapan baru</a>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="num mono" id="statTotal">0</div>
+          <div class="lbl">Total pesanan</div>
+        </div>
+        <div class="stat-card">
+          <div class="num mono" id="statUpcoming">0</div>
+          <div class="lbl">Perjalanan mendatang</div>
+        </div>
+        <div class="stat-card">
+          <div class="num mono" id="statSpent">Rp 0</div>
+          <div class="lbl">Total dibelanjakan</div>
+        </div>
+      </div>
+
+      <div class="promo">
+        <div>
+          <h2>Belum tahu mau ke mana?</h2>
+          <p>Jelajahi 5.240+ penginapan dari Sabang sampai Merauke, dipilih langsung oleh tim Labuh.</p>
+        </div>
+        <a href="index.html" class="btn" style="border-color:var(--paper);color:var(--paper);">Lihat destinasi</a>
+      </div>
+
+      <div class="section-title">
+        <h2>Pesanan terbaru</h2>
+        <button class="btn" style="padding:8px 16px;font-size:12.5px;" data-goto="pesanan">Lihat semua</button>
+      </div>
+      <div id="recentBookings"></div>
+    </div>
+
+    <!-- ---------- PESANAN ---------- -->
+    <div class="view" id="viewPesanan">
+      <div class="page-head">
+        <div>
+          <div class="crumb">Riwayat</div>
+          <h1>Pesanan saya</h1>
+          <p>Semua kamar yang pernah kamu pesan lewat Labuh beserta status konfirmasi dari admin.</p>
+        </div>
+        <button type="button" class="btn btn-solid" id="openAddBooking">+ Tambah pesanan</button>
+      </div>
+      <div id="allBookings"></div>
+    </div>
+
+    <!-- ---------- PROFIL ---------- -->
+    <div class="view" id="viewProfil">
+      <div class="page-head">
+        <div>
+          <div class="crumb">Akun</div>
+          <h1>Profil</h1>
+          <p>Detail akun tamu kamu di Labuh.</p>
+        </div>
+      </div>
+      <div class="profile-card">
+        <div class="profile-row"><span class="k">Nama</span><span class="v" id="pfName">—</span></div>
+        <div class="profile-row"><span class="k">Email</span><span class="v" id="pfEmail">—</span></div>
+        <div class="profile-row"><span class="k">Peran</span><span class="v">Tamu</span></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const session = JSON.parse(localStorage.getItem("labuh_session") || "null");
+const fmt = n => "Rp " + Number(n).toLocaleString("id-ID");
+
+/* ---------- Isi info akun ---------- */
+if(session){
+  const first = session.name.split(" ")[0];
+  document.getElementById("greetTitle").textContent = `Halo, ${first} 👋`;
+  document.getElementById("sideName").textContent = session.name;
+  document.getElementById("sideAvatar").textContent = session.name.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+  document.getElementById("pfName").textContent = session.name;
+  document.getElementById("pfEmail").textContent = session.email;
+}
+
+/* ---------- Navigasi sidebar antar-tampilan ---------- */
+const links = document.querySelectorAll(".side-link[data-view]");
+const views = document.querySelectorAll(".view");
+function goView(name){
+  links.forEach(l=> l.classList.toggle("active", l.dataset.view===name));
+  views.forEach(v=> v.classList.toggle("active", v.id === "view"+name.charAt(0).toUpperCase()+name.slice(1)));
+}
+links.forEach(l=> l.addEventListener("click", ()=> goView(l.dataset.view)));
+document.querySelectorAll("[data-goto]").forEach(b=>{
+  b.addEventListener("click", ()=> goView(b.dataset.goto));
+});
+
+/* ---------- Ambil data pesanan milik user ini ---------- */
+function loadBookings(){
+  const all = JSON.parse(localStorage.getItem("labuh_bookings") || "[]");
+  if(!session) return [];
+  return all.filter(b => b.email.toLowerCase() === session.email.toLowerCase())
+            .sort((a,b)=> new Date(b.bookedAt) - new Date(a.bookedAt));
+}
+
+function getStatusBadge(status){
+  const statusMap = {
+    'pending': { class: 'pulau', label: '⏳ Menunggu Konfirmasi', color: 'var(--ink-soft)' },
+    'confirmed': { class: 'aktif', label: '✓ Dikonfirmasi (Lunas)', color: 'var(--green)' },
+    'rejected': { class: 'nonaktif', label: '✗ Ditolak (Belum Lunas)', color: 'var(--red)' }
+  };
+  return statusMap[status] || statusMap['pending'];
+}
+
+function getPaymentLabel(method){
+  return method === 'cash' ? '💵 Cash (Bayar di tempat)' : '💳 Transfer Bank';
+}
+
+function bookingCard(b){
+  const checkInDate = new Date(b.checkIn);
+  const now = new Date();
+  const hoursUntilCheckIn = (checkInDate - now) / (1000 * 60 * 60);
+  const isCancelable = hoursUntilCheckIn > 24 && b.status !== 'confirmed' && b.status !== 'rejected';
+  
+  const statusInfo = getStatusBadge(b.status || 'pending');
+  const paymentLabel = getPaymentLabel(b.paymentMethod || 'cash');
+  
+  const roomCount = b.roomCount || 1;
+  const pricePerNight = b.pricePerNight || (b.baseTotal / (b.nights || 1) / roomCount);
+  const extraBedCount = b.extraBedCount || 0;
+  const extraBedTotal = b.extraBedTotal || 0;
+  
+  return `
+    <div class="booking-card" data-id="${b.id}" style="${b.status === 'rejected' ? 'opacity:0.7;' : ''}">
+      <img class="b-img" src="${b.img}" alt="${b.hotelName}">
+      <div class="b-body">
+        <div class="b-name">${b.hotelName}</div>
+        <div class="b-loc">${b.loc}</div>
+        <div class="b-meta">
+          <span><strong>${b.checkIn}</strong> → <strong>${b.checkOut}</strong></span>
+          <span>${b.nights} malam · ${b.guest} tamu</span>
+          <span>${b.room}</span>
+          <span>${roomCount} kamar</span>
+          ${extraBedCount > 0 ? `<span style="color:var(--brass);">🛏️ +${extraBedCount} extra bed</span>` : ''}
+        </div>
+        <!-- Detail Harga -->
+        <div style="font-size:12px;color:var(--ink-soft);margin-top:6px;background:var(--paper-dim);padding:6px 10px;border-radius:6px;">
+          <div>${fmt(pricePerNight)}/malam/kamar × ${b.nights} malam × ${roomCount} kamar = ${fmt(b.baseTotal || b.total)}</div>
+          ${extraBedCount > 0 ? `<div style="color:var(--brass);">🛏️ Extra bed: ${fmt(b.extraBedPrice || 0)} × ${extraBedCount} × ${b.nights} malam = ${fmt(extraBedTotal)}</div>` : ''}
+          <div style="border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-weight:600;color:var(--teal-deep);">
+            Total: ${fmt(b.total)}
+          </div>
+        </div>
+        <!-- Metode Pembayaran & Status -->
+        <div style="margin-top:6px;">
+          <span style="font-size:12px;font-weight:500;background:rgba(16,38,43,0.06);padding:2px 10px;border-radius:999px;">${paymentLabel}</span>
+          ${b.proofFile ? `<span style="font-size:11px;color:var(--teal-deep);margin-left:8px;">📎 ${b.proofFile}</span>` : ''}
+        </div>
+        <div style="margin-top:10px;">
+          <span class="badge-status" style="background:${statusInfo.color === 'var(--green)' ? 'rgba(46,125,91,0.12)' : statusInfo.color === 'var(--red)' ? 'rgba(180,67,46,0.12)' : 'rgba(16,38,43,0.08)'}; color:${statusInfo.color};">${statusInfo.label}</span>
+          ${b.status === 'rejected' ? '<span style="margin-left:10px;font-size:11px;color:var(--red);">❌ Pembayaran belum lunas</span>' : ''}
+          ${b.status === 'confirmed' ? '<span style="margin-left:10px;font-size:11px;color:var(--green);">✅ Pembayaran sudah dikonfirmasi</span>' : ''}
+          ${b.status === 'pending' ? '<span style="margin-left:10px;font-size:11px;color:var(--ink-soft);">⏳ Menunggu verifikasi admin</span>' : ''}
+        </div>
+      </div>
+      <div class="b-right">
+        <div class="b-total mono">${fmt(b.total)}</div>
+        ${isCancelable ? `<button type="button" class="btn-delete-booking" data-delete-id="${b.id}" title="Batalkan pesanan ini">Batalkan</button>` : 
+          b.status === 'pending' ? `<span style="font-size:11px;color:var(--ink-soft);">Menunggu konfirmasi</span>` :
+          b.status === 'confirmed' ? `<span style="font-size:11px;color:var(--green);">✓ Terkonfirmasi</span>` :
+          `<span style="font-size:11px;color:var(--red);">Ditolak</span>`}
+      </div>
+    </div>
+  `;
+}
+
+function emptyState(){
+  return `
+    <div class="empty-state">
+      <h3>Belum ada pesanan</h3>
+      <p>Semua penginapan yang kamu pesan akan muncul di sini.</p>
+      <a href="index.html" class="btn btn-solid">Cari penginapan</a>
+    </div>
+  `;
+}
+
+function renderBookings(){
+  const bookings = loadBookings();
+
+  document.getElementById("statTotal").textContent = bookings.length;
+  const today = new Date();
+  const upcoming = bookings.filter(b => new Date(b.checkIn) >= today && b.status !== 'rejected');
+  document.getElementById("statUpcoming").textContent = upcoming.length;
+  const totalSpent = bookings.filter(b => b.status === 'confirmed').reduce((sum,b)=> sum + b.total, 0);
+  document.getElementById("statSpent").textContent = fmt(totalSpent);
+
+  document.getElementById("recentBookings").innerHTML =
+    bookings.length ? bookings.slice(0,3).map(bookingCard).join("") : emptyState();
+
+  document.getElementById("allBookings").innerHTML =
+    bookings.length ? `<div class="booking-list">${bookings.map(bookingCard).join("")}</div>` : emptyState();
+
+  bindDeleteButtons();
+  bindRefreshButton();
+}
+renderBookings();
+
+/* ---------- Batalkan pesanan ---------- */
+function cancelBooking(id){
+  const all = JSON.parse(localStorage.getItem("labuh_bookings") || "[]");
+  const booking = all.find(b => String(b.id) === String(id));
+  
+  if (booking) {
+    const checkInDate = new Date(booking.checkIn);
+    const now = new Date();
+    const hoursUntilCheckIn = (checkInDate - now) / (1000 * 60 * 60);
+    
+    if (hoursUntilCheckIn <= 24) {
+      showToast("Maaf, pesanan ini sudah melewati batas waktu pembatalan (H-1).");
+      return;
+    }
+    if (booking.status === 'confirmed') {
+      showToast("Maaf, pesanan yang sudah dikonfirmasi tidak dapat dibatalkan.");
+      return;
+    }
+  }
+  
+  const updated = all.filter(b => String(b.id) !== String(id));
+  localStorage.setItem("labuh_bookings", JSON.stringify(updated));
+  renderBookings();
+
+  showToast("Pesanan berhasil dibatalkan. Dana akan dikembalikan dalam 1-3 hari kerja.");
+}
+
+function bindDeleteButtons(){
+  document.querySelectorAll(".btn-delete-booking").forEach(btn=>{
+    btn.addEventListener("click", (e)=>{
+      e.stopPropagation();
+      const id = btn.dataset.deleteId;
+      const all = JSON.parse(localStorage.getItem("labuh_bookings") || "[]");
+      const booking = all.find(b => String(b.id) === String(id));
+      if(booking && confirm(`Batalkan pesanan di "${booking.hotelName}"?`)){
+        cancelBooking(id);
+      }
+    });
+  });
+}
+
+/* ---------- Refresh data ---------- */
+function bindRefreshButton(){
+  const container = document.getElementById("allBookings");
+  if (container && !document.getElementById("refreshBookingsBtn")) {
+    const refreshBtn = document.createElement("button");
+    refreshBtn.id = "refreshBookingsBtn";
+    refreshBtn.className = "btn btn-sm";
+    refreshBtn.style.cssText = "margin-top:16px;padding:8px 20px;font-size:12.5px;";
+    refreshBtn.innerHTML = "🔄 Periksa status terbaru";
+    refreshBtn.addEventListener("click", ()=>{
+      renderBookings();
+      showToast("Status pesanan diperbarui ✓");
+    });
+    
+    const wrapper = document.createElement("div");
+    wrapper.style.cssText = "display:flex;justify-content:center;";
+    wrapper.appendChild(refreshBtn);
+    container.parentNode.appendChild(wrapper);
+  }
+}
+
+function showToast(msg, isErr){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.toggle("err", !!isErr);
+  t.classList.add("show");
+  setTimeout(()=> t.classList.remove("show"), 3200);
+}
+
+/* ---------- Logout ---------- */
+document.getElementById("logoutBtn").addEventListener("click", ()=>{
+  localStorage.removeItem("labuh_session");
+  const t = document.getElementById("toast");
+  t.textContent = "Kamu telah keluar. Mengalihkan...";
+  t.classList.add("show");
+  setTimeout(()=> window.location.href = "index.html", 700);
+});
+
+/* ---------- Tambah pesanan ---------- */
+document.getElementById("openAddBooking").addEventListener("click", ()=>{
+  window.location.href = "index.html";
+});
+
+/* ---------- Auto refresh status setiap 30 detik ---------- */
+setInterval(() => {
+  const activeView = document.querySelector('.view.active');
+  if (activeView && (activeView.id === 'viewPesanan' || activeView.id === 'viewRingkasan')) {
+    renderBookings();
+  }
+}, 30000);
+
+/* ---------- Status badge CSS tambahan ---------- */
+const style = document.createElement('style');
+style.textContent = `
+  .badge-status {
+    display:inline-block;
+    padding:4px 11px;
+    border-radius:999px;
+    font-size:11px;
+    font-weight:600;
+  }
+`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>

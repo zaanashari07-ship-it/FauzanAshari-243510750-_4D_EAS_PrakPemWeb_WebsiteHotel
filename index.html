@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Labuh — Tempat Singgah Terbaik di Nusantara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="labuh-style.css">
+<style>
+  .stok-info {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .stok-info.tersedia { background: rgba(46,125,91,0.12); color: var(--green); }
+  .stok-info.terbatas { background: rgba(198,154,58,0.12); color: var(--brass); }
+  .stok-info.habis { background: rgba(180,67,46,0.12); color: var(--red); }
+  
+  .btn-disabled {
+    opacity: 0.5 !important;
+    cursor: not-allowed !important;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body class="page-booking">
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M4 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0" stroke="#1F6E68" stroke-width="1.6" stroke-linecap="round"/><path d="M12 3v9M12 12l4-2M12 12l-4-2" stroke="#10262B" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Labuh
+    </div>
+    <nav class="nav-links">
+      <a href="#destinasi">Destinasi</a>
+      <a href="#penginapan">Penginapan</a>
+      <a href="#kenapa">Kenapa Labuh</a>
+      <a href="#ulasan">Ulasan</a>
+    </nav>
+    <div class="nav-cta" id="navCta">
+      <a href="labuh-login.html" class="btn" id="navLoginBtn">Masuk</a>
+      <a href="labuh-login.html?mode=daftar" class="btn btn-solid" id="navRegisterBtn">Daftar</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow">Kepulauan Nusantara · 120+ kota</div>
+      <h1>Setiap perjalanan<br>butuh tempat untuk <em>berlabuh</em>.</h1>
+      <p class="lede">Temukan penginapan pilihan dari Sabang sampai Merauke — dari losmen tepi pantai di Gili sampai hotel butik di jantung Yogyakarta. Dipilih langsung oleh tim yang pernah menginap di sana.</p>
+      <div class="hero-stats">
+        <div><span class="num mono">5.240</span><span class="lbl">penginapan terdaftar</span></div>
+        <div><span class="num mono">120</span><span class="lbl">kota &amp; pulau</span></div>
+        <div><span class="num mono">4.8</span><span class="lbl">rerata rating tamu</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img src="https://images.unsplash.com/photo-1540541338287-41700207dee6?q=80&w=900&auto=format&fit=crop" alt="Resor tepi pantai di Bali">
+      <div class="hero-tag">
+        <div class="place">Uluwatu, Bali</div>
+        <div class="rate mono">mulai Rp 850rb / malam</div>
+      </div>
+    </div>
+  </div>
+
+  <form class="search-card" id="searchForm">
+    <div class="search-field">
+      <label>Mau ke mana</label>
+      <input type="text" id="fDest" placeholder="Kota, pulau, atau nama hotel" />
+    </div>
+    <div class="search-field">
+      <label>Check-in</label>
+      <input type="date" id="fIn" />
+    </div>
+    <div class="search-field">
+      <label>Check-out</label>
+      <input type="date" id="fOut" />
+    </div>
+    <div class="search-field" style="border-right:none;">
+      <label>Tamu</label>
+      <select id="fGuest">
+        <option>1 tamu</option>
+        <option selected>2 tamu</option>
+        <option>3 tamu</option>
+        <option>4+ tamu</option>
+      </select>
+    </div>
+    <button type="submit" class="search-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Cari
+    </button>
+  </form>
+</section>
+
+<section class="route-section" id="destinasi">
+  <div class="section-head">
+    <div>
+      <h2>Pilih pelabuhan singgahmu</h2>
+      <p>Enam jalur favorit tamu Labuh. Klik satu titik untuk melihat penginapan di sana.</p>
+    </div>
+    <span class="mono" style="font-size:12.5px;color:var(--ink-soft);">geser untuk melihat rute →</span>
+  </div>
+  <div class="route-wrap">
+    <svg id="routeSvg" viewBox="0 0 1120 180" xmlns="http://www.w3.org/2000/svg">
+      <path d="M40 90 Q 200 30 340 100 T 640 90 T 940 60 T 1080 110" fill="none" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="1 9" stroke-linecap="round" opacity="0.55"/>
+      <g id="boatGroup" class="boat">
+        <path d="M0 0 L14 0 L11 6 L3 6 Z" fill="var(--coral)" transform="translate(-7,-3)"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="hotels-section" id="penginapan">
+  <div class="section-head">
+    <div>
+      <h2>Penginapan pilihan</h2>
+      <p>Dikurasi dari ribuan ulasan tamu asli — bukan sekadar bintang lima.</p>
+    </div>
+  </div>
+  <div class="filter-note" id="filterNote">
+    <span>Menampilkan: <strong id="filterLabel"></strong></span>
+    <button id="clearFilter">Reset</button>
+  </div>
+  <div class="hotel-grid" id="hotelGrid"></div>
+</section>
+
+<svg class="tide" viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 30 Q 150 0 300 30 T 600 30 T 900 30 T 1200 30 V60 H0 Z" fill="#10262B"/></svg>
+
+<section class="features" id="kenapa">
+  <div class="features-inner">
+    <h2>Kenapa wisatawan balik lagi ke Labuh</h2>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="idx mono">Verifikasi langsung</div>
+        <h3>Tim kami cek langsung ke lokasi</h3>
+        <p>Bukan cuma dari foto. Setiap penginapan baru dikunjungi tim lapangan sebelum tayang, jadi foto dan fasilitas yang kamu lihat memang seperti itu adanya.</p>
+      </div>
+      <div class="feat">
+        <div class="idx mono">Harga terkunci</div>
+        <h3>Tanpa biaya tersembunyi di akhir</h3>
+        <p>Harga yang kamu lihat di awal adalah harga yang kamu bayar. Pajak dan layanan sudah termasuk, ditampilkan jelas sebelum konfirmasi.</p>
+      </div>
+      <div class="feat">
+        <div class="idx mono">Batal fleksibel</div>
+        <h3>Rencana berubah? Tidak masalah</h3>
+        <p>Sebagian besar penginapan di Labuh bisa dibatalkan gratis hingga 24 jam sebelum check-in. Ditandai jelas di setiap kartu penginapan.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="testi" id="ulasan">
+  <div class="section-head">
+    <div>
+      <h2>Cerita dari yang sudah berlabuh</h2>
+      <p>Ulasan asli, tidak disunting oleh tim kami.</p>
+    </div>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <p>"Losmen di Gili yang kami pesan lewat Labuh persis seperti fotonya. Pemiliknya bahkan jemput dari pelabuhan tanpa diminta."</p>
+      <div class="testi-who">
+        <div class="testi-avatar">RA</div>
+        <div><div class="testi-name">Rani A.</div><div class="testi-loc">Gili Trawangan, NTB</div></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <p>"Fitur cari berdasarkan pulau ini sangat membantu waktu rencana road trip Flores. Ketemu penginapan yang tidak muncul di aplikasi lain."</p>
+      <div class="testi-who">
+        <div class="testi-avatar">DP</div>
+        <div><div class="testi-name">Dimas P.</div><div class="testi-loc">Labuan Bajo, NTT</div></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <p>"Proses batalnya gampang banget waktu jadwal kerja tiba-tiba berubah. Uang kembali dalam 2 hari, tanpa drama."</p>
+      <div class="testi-who">
+        <div class="testi-avatar">SW</div>
+        <div><div class="testi-name">Sinta W.</div><div class="testi-loc">Yogyakarta</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <h2>Dapat kabar penginapan baru sebelum orang lain</h2>
+  <p>Satu email tiap dua minggu. Tempat baru, promo musim liburan, tanpa spam.</p>
+  <form onsubmit="event.preventDefault(); this.querySelector('button').textContent='Terkirim ✓';">
+    <input type="email" placeholder="nama@email.com" required />
+    <button type="submit">Berlangganan</button>
+  </form>
+</section>
+
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="foot-logo">Labuh</div>
+      <p class="foot-desc">Platform pemesanan penginapan yang fokus pada kepulauan Indonesia — dari losmen keluarga sampai resor butik.</p>
+    </div>
+    <div class="foot-col">
+      <h4>Jelajahi</h4>
+      <a href="#destinasi">Destinasi</a>
+      <a href="#penginapan">Penginapan</a>
+      <a href="#kenapa">Kenapa Labuh</a>
+    </div>
+    <div class="foot-col">
+      <h4>Bantuan</h4>
+      <a href="#">Pusat bantuan</a>
+      <a href="#">Kebijakan pembatalan</a>
+      <a href="#">Hubungi kami</a>
+    </div>
+    <div class="foot-col">
+      <h4>Untuk mitra</h4>
+      <a href="#">Daftarkan penginapan</a>
+      <a href="#">Panduan mitra</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 Labuh. Dibuat untuk pejalan Nusantara.</span>
+    <span>Jakarta, Indonesia</span>
+  </div>
+</footer>
+
+<!-- ================= MODAL PEMESANAN ================= -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-img">
+      <img id="mImg" src="" alt="">
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <h3 id="mName"></h3>
+      <div class="modal-loc" id="mLoc"></div>
+      
+      <!-- Detail Pemesanan -->
+      <div class="modal-grid">
+        <div class="m-field"><label>Check-in</label><input type="date" id="mIn"></div>
+        <div class="m-field"><label>Check-out</label><input type="date" id="mOut"></div>
+        <div class="m-field"><label>Jumlah Tamu</label>
+          <select id="mGuest">
+            <option value="1">1 tamu</option>
+            <option value="2" selected>2 tamu</option>
+            <option value="3">3 tamu</option>
+            <option value="4">4 tamu</option>
+            <option value="5">5 tamu</option>
+          </select>
+        </div>
+        <div class="m-field"><label>Jumlah Kamar</label>
+          <select id="mRoomCount">
+            <option value="1">1 Kamar</option>
+            <option value="2">2 Kamar</option>
+            <option value="3">3 Kamar</option>
+            <option value="4">4 Kamar</option>
+            <option value="5">5 Kamar</option>
+          </select>
+        </div>
+        <div class="m-field" style="grid-column:1/-1;">
+          <label>Tipe Kamar</label>
+          <select id="mRoom">
+            <!-- Akan diisi dinamis dari data kamar -->
+          </select>
+        </div>
+      </div>
+
+      <!-- Informasi Stok -->
+      <div id="stokInfo" style="background:var(--white);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:8px 0;display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:13px;font-weight:600;">📦 Stok kamar tersedia</span>
+          <span id="stokDisplay" class="stok-info tersedia">Tersedia</span>
+        </div>
+        <div style="font-size:12px;color:var(--ink-soft);margin-top:4px;" id="stokDetail"></div>
+      </div>
+
+      <!-- Extra Bed Info -->
+      <div id="extraBedInfo" style="display:none;background:rgba(198,154,58,0.12);border:1px solid var(--brass);border-radius:10px;padding:12px 16px;margin:8px 0;">
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--brass);">
+          <span>🛏️</span> Extra Bed dikenakan biaya tambahan
+        </div>
+        <div style="font-size:12.5px;color:var(--ink-soft);margin-top:4px;">
+          Tamu lebih dari 2 per kamar dikenakan biaya extra bed <strong id="extraBedPrice">Rp 150.000</strong>/malam
+        </div>
+      </div>
+
+      <!-- Rincian Harga -->
+      <div style="background:var(--paper-dim);border-radius:10px;padding:16px 18px;margin:12px 0;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;">
+          <span>Harga per malam</span>
+          <span class="mono" id="mPricePerNight">Rp 0</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;">
+          <span>Jumlah malam</span>
+          <span class="mono" id="mNightsDisplay">0 malam</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;">
+          <span>Jumlah kamar</span>
+          <span class="mono" id="mRoomsDisplay">1 kamar</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;color:var(--teal-deep);" id="extraBedRow">
+          <span>Extra Bed <span id="extraBedCount" style="font-size:11px;color:var(--ink-soft);"></span></span>
+          <span class="mono" id="mExtraBedTotal">Rp 0</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-top:1px solid var(--line);margin-top:6px;padding-top:10px;">
+          <span style="font-weight:600;">Total harga</span>
+          <span class="mono" style="font-weight:700;font-size:16px;color:var(--teal-deep);" id="mTotal">Rp 0</span>
+        </div>
+      </div>
+
+      <!-- Metode Pembayaran -->
+      <div style="margin:14px 0 12px;">
+        <label style="display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:7px;">Metode Pembayaran</label>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;background:var(--white);padding:8px 14px;border-radius:8px;border:1px solid var(--line);">
+            <input type="radio" name="paymentMethod" value="cash" checked> 💵 Cash (Bayar di tempat)
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;background:var(--white);padding:8px 14px;border-radius:8px;border:1px solid var(--line);">
+            <input type="radio" name="paymentMethod" value="transfer"> 💳 Transfer Bank
+          </label>
+        </div>
+      </div>
+
+      <!-- Upload Bukti Transfer -->
+      <div id="uploadSection" style="display:none;margin-bottom:12px;padding:14px;background:var(--white);border-radius:10px;border:1px dashed var(--teal);">
+        <label style="display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:7px;">Upload Bukti Transfer</label>
+        <input type="file" id="paymentProof" accept="image/*" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;font-size:13px;">
+        <div style="font-size:11px;color:var(--ink-soft);margin-top:5px;">Upload screenshot bukti transfer (JPEG, PNG, maks 2MB)</div>
+      </div>
+
+      <div class="modal-summary">
+        <div class="total">
+          <div class="lbl mono" id="mNights">2 malam · 1 kamar</div>
+          <div class="num" id="mTotalShort">Rp 0</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="rating mono" id="mRating"></div>
+        </div>
+      </div>
+      <button class="book-btn" id="bookBtn">Konfirmasi pesanan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+// =========================================================
+// DATA HOTEL & KAMAR (sinkron dengan admin)
+// =========================================================
+const hotels = [
+  {id:1, name:"Rumah Karang Uluwatu", loc:"Uluwatu, Bali", island:"bali", price:850000, rating:4.9,
+    img:"https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?q=80&w=800&auto=format&fit=crop",
+    amen:["Kolam infinity","Sarapan","Dekat pantai"], extraBedPrice:150000},
+  {id:2, name:"Losmen Gili Biru", loc:"Gili Trawangan, NTB", island:"lombok", price:420000, rating:4.7,
+    img:"https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?q=80&w=800&auto=format&fit=crop",
+    amen:["Sepeda gratis","Snorkeling","Tanpa AC"], extraBedPrice:100000},
+  {id:3, name:"Padma Heritage Yogya", loc:"Malioboro, Yogyakarta", island:"yogyakarta", price:610000, rating:4.8,
+    img:"https://images.unsplash.com/photo-1582719508461-905c673771fd?q=80&w=800&auto=format&fit=crop",
+    amen:["Dekat Malioboro","Spa","Sarapan"], extraBedPrice:200000},
+  {id:4, name:"Labuan Bajo Cliff House", loc:"Labuan Bajo, NTT", island:"flores", price:980000, rating:4.9,
+    img:"https://images.unsplash.com/photo-1518733057094-95b53143d2a7?q=80&w=800&auto=format&fit=crop",
+    amen:["Pemandangan laut","Tur kapal","Kolam renang"], extraBedPrice:250000},
+  {id:5, name:"Braga Boutique Inn", loc:"Braga, Bandung", island:"bandung", price:390000, rating:4.6,
+    img:"https://images.unsplash.com/photo-1611892440504-42a792e24d32?q=80&w=800&auto=format&fit=crop",
+    amen:["Kota tua","Kafe","Wifi cepat"], extraBedPrice:100000},
+  {id:6, name:"Raja Ampat Floating Lodge", loc:"Raja Ampat, Papua Barat", island:"raja-ampat", price:1450000, rating:5.0,
+    img:"https://images.unsplash.com/photo-1573843981267-be1999ff37cd?q=80&w=800&auto=format&fit=crop",
+    amen:["Diving spot","Full board","Perahu privat"], extraBedPrice:300000},
+  {id:7, name:"Sanur Garden Villas", loc:"Sanur, Bali", island:"bali", price:670000, rating:4.7,
+    img:"https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=800&auto=format&fit=crop",
+    amen:["Sepeda pantai","Kolam renang","Sarapan"], extraBedPrice:150000},
+  {id:8, name:"Senggigi Bay Resort", loc:"Senggigi, Lombok", island:"lombok", price:540000, rating:4.5,
+    img:"https://images.unsplash.com/photo-1602002418082-a4443e081dd1?q=80&w=800&auto=format&fit=crop",
+    amen:["Sunset point","Bar pantai","Spa"], extraBedPrice:150000},
+];
+
+// Data kamar (sinkron dengan admin)
+let kamar = [
+  {id:1, hotelId:1, nama:"Kamar Karang", tipe:"Standard", harga:850000, kapasitas:2, stok:4, fasilitas:["AC","TV","Sarapan"]},
+  {id:2, hotelId:1, nama:"Suite Tebing", tipe:"Suite", harga:1350000, kapasitas:3, stok:2, fasilitas:["AC","TV","Kolam privat","Sarapan"]},
+  {id:3, hotelId:2, nama:"Kamar Pantai", tipe:"Standard", harga:420000, kapasitas:2, stok:6, fasilitas:["Kipas angin","Teras"]},
+  {id:4, hotelId:3, nama:"Deluxe Malioboro", tipe:"Deluxe", harga:610000, kapasitas:2, stok:5, fasilitas:["AC","TV","Sarapan"]},
+  {id:5, hotelId:3, nama:"Suite Keraton", tipe:"Suite", harga:990000, kapasitas:4, stok:2, fasilitas:["AC","TV","Bathtub","Sarapan"]},
+  {id:6, hotelId:4, nama:"Cliff View Deluxe", tipe:"Deluxe", harga:980000, kapasitas:2, stok:3, fasilitas:["AC","Pemandangan laut","Sarapan"]},
+  {id:7, hotelId:6, nama:"Lodge Terapung", tipe:"Executive", harga:1450000, kapasitas:2, stok:3, fasilitas:["Full board","Peralatan snorkeling"]},
+  {id:8, hotelId:7, nama:"Garden Villa", tipe:"Standard", harga:670000, kapasitas:2, stok:4, fasilitas:["AC","Kolam renang","Sarapan"]},
+  {id:9, hotelId:8, nama:"Bay View Room", tipe:"Standard", harga:540000, kapasitas:2, stok:5, fasilitas:["AC","TV","Sarapan"]},
+];
+
+const ports = [
+  {x:60, y:88, name:"Bali", key:"bali"},
+  {x:255, y:52, name:"Lombok", key:"lombok"},
+  {x:450, y:112, name:"Flores", key:"flores"},
+  {x:645, y:60, name:"Yogyakarta", key:"yogyakarta"},
+  {x:840, y:98, name:"Bandung", key:"bandung"},
+  {x:1030, y:58, name:"Raja Ampat", key:"raja-ampat"},
+];
+
+const fmt = n => "Rp " + Number(n).toLocaleString("id-ID");
+
+/* =========================================================
+   STATUS LOGIN
+========================================================= */
+function getSession(){
+  return JSON.parse(localStorage.getItem("labuh_session") || "null");
+}
+
+function renderNavAuth(){
+  const session = getSession();
+  const navCta = document.getElementById("navCta");
+  if(session){
+    const dashHref = session.role === "admin" ? "labuh-admin.html" : "labuh-user-dashboard.html";
+    const dashLabel = session.role === "admin" ? "Dashboard admin" : "Dashboard saya";
+    navCta.innerHTML = `
+      <a href="${dashHref}" class="btn" id="navDashboardBtn">${dashLabel}</a>
+      <span class="mono" style="font-size:12.5px;color:var(--ink-soft);">Halo, ${session.name.split(" ")[0]}</span>
+      <button class="btn" id="logoutLinkBtn">Keluar</button>
+    `;
+    document.getElementById("logoutLinkBtn").addEventListener("click", ()=>{
+      localStorage.removeItem("labuh_session");
+      renderNavAuth();
+      showToast("Kamu telah keluar dari akun.");
+    });
+  } else {
+    navCta.innerHTML = `
+      <a href="labuh-login.html" class="btn" id="navLoginBtn">Masuk</a>
+      <a href="labuh-login.html?mode=daftar" class="btn btn-solid" id="navRegisterBtn">Daftar</a>
+    `;
+  }
+}
+renderNavAuth();
+
+/* =========================================================
+   LOAD BOOKINGS DARI LOCALSTORAGE (untuk validasi stok)
+========================================================= */
+function loadBookingsFromStorage(){
+  return JSON.parse(localStorage.getItem("labuh_bookings") || "[]");
+}
+
+/* =========================================================
+   FUNGSI CEK STOK KAMAR
+========================================================= */
+function getAvailableStock(hotelId, roomName){
+  // Cari kamar berdasarkan hotel ID dan nama kamar
+  const room = kamar.find(k => k.hotelId === hotelId && k.nama === roomName);
+  if (!room) return 0;
+  
+  // Kurangi dengan pesanan yang sudah dikonfirmasi untuk kamar ini
+  const bookings = loadBookingsFromStorage();
+  const confirmedBookings = bookings.filter(b => 
+    b.hotelId === hotelId && 
+    b.roomName === roomName && 
+    b.status === "confirmed"
+  );
+  
+  // Hitung total kamar yang sudah dipesan dan dikonfirmasi
+  const bookedRooms = confirmedBookings.reduce((sum, b) => sum + (b.roomCount || 1), 0);
+  
+  // Stok yang tersedia = stok awal - kamar yang sudah dipesan
+  return Math.max(0, room.stok - bookedRooms);
+}
+
+/* =========================================================
+   RENDER ISLAND ROUTE
+========================================================= */
+const svgNS = "http://www.w3.org/2000/svg";
+const routeSvg = document.getElementById("routeSvg");
+let activeFilter = null;
+
+ports.forEach(p=>{
+  const g = document.createElementNS(svgNS,"g");
+  g.setAttribute("class","port");
+  g.setAttribute("data-key", p.key);
+  g.innerHTML = `
+    <circle class="ring" cx="${p.x}" cy="${p.y}" r="14"></circle>
+    <circle class="dot" cx="${p.x}" cy="${p.y}" r="5"></circle>
+    <text x="${p.x}" y="${p.y+30}" text-anchor="middle">${p.name}</text>
+  `;
+  g.addEventListener("click", ()=> setFilter(p.key, p.name));
+  routeSvg.appendChild(g);
+});
+
+function setFilter(key, label){
+  activeFilter = activeFilter === key ? null : key;
+  document.querySelectorAll(".port").forEach(el=>{
+    el.classList.toggle("active", el.dataset.key === activeFilter);
+  });
+  const note = document.getElementById("filterNote");
+  if(activeFilter){
+    note.classList.add("show");
+    document.getElementById("filterLabel").textContent = label;
+  } else {
+    note.classList.remove("show");
+  }
+  renderHotels();
+  document.getElementById("penginapan").scrollIntoView({behavior:"smooth", block:"start"});
+}
+document.getElementById("clearFilter").addEventListener("click", ()=> setFilter(activeFilter, ""));
+
+/* =========================================================
+   RENDER HOTEL GRID
+========================================================= */
+function renderHotels(){
+  const grid = document.getElementById("hotelGrid");
+  let list = hotels;
+  if(activeFilter) list = list.filter(h=>h.island===activeFilter);
+  const q = document.getElementById("fDest").value.trim().toLowerCase();
+  if(q) list = list.filter(h => h.name.toLowerCase().includes(q) || h.loc.toLowerCase().includes(q));
+
+  grid.innerHTML = list.map(h=>{
+    // Cek apakah hotel memiliki kamar dengan stok > 0
+    const hotelRooms = kamar.filter(k => k.hotelId === h.id);
+    const availableRooms = hotelRooms.filter(k => getAvailableStock(h.id, k.nama) > 0);
+    const hasAvailableRoom = availableRooms.length > 0;
+    
+    return `
+    <div class="hotel-card" style="${!hasAvailableRoom ? 'opacity:0.6;' : ''}">
+      <div class="hotel-img">
+        <img src="${h.img}" alt="${h.name}">
+        <div class="hotel-badge mono">${hasAvailableRoom ? 'Bebas batal 24 jam' : '❌ Stok habis'}</div>
+      </div>
+      <div class="hotel-body">
+        <div class="hotel-top">
+          <div>
+            <div class="hotel-name">${h.name}</div>
+            <div class="hotel-loc">${h.loc}</div>
+          </div>
+          <div class="rating">★ ${h.rating}</div>
+        </div>
+        <div class="hotel-amen">${h.amen.map(a=>`<span>${a}</span>`).join("")}</div>
+        <div class="hotel-foot">
+          <div class="price">
+            <div class="num">${fmt(h.price)}</div>
+            <div class="per">per malam</div>
+          </div>
+          <button class="detail-btn" data-id="${h.id}" ${!hasAvailableRoom ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>
+            ${hasAvailableRoom ? 'Lihat detail' : 'Stok habis'}
+          </button>
+        </div>
+      </div>
+    </div>
+  `}).join("") || `<p style="color:var(--ink-soft);">Belum ada penginapan untuk pencarian ini.</p>`;
+
+  grid.querySelectorAll(".detail-btn").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      const id = parseInt(btn.dataset.id);
+      if(!getSession()){
+        showToast("Masuk atau daftar dulu untuk mulai memesan kamar.");
+        setTimeout(()=>{ window.location.href = "labuh-login.html?redirect=index.html"; }, 800);
+        return;
+      }
+      // Cek apakah hotel memiliki kamar tersedia
+      const hotelRooms = kamar.filter(k => k.hotelId === id);
+      const availableRooms = hotelRooms.filter(k => getAvailableStock(id, k.nama) > 0);
+      if (availableRooms.length === 0) {
+        showToast("Maaf, semua kamar di hotel ini sedang habis.", true);
+        return;
+      }
+      openModal(id);
+    });
+  });
+}
+renderHotels();
+
+/* =========================================================
+   SEARCH FORM
+========================================================= */
+document.getElementById("searchForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  renderHotels();
+  document.getElementById("penginapan").scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+/* =========================================================
+   MODAL PEMESANAN
+========================================================= */
+let currentHotel = null;
+const backdrop = document.getElementById("modalBackdrop");
+
+// Show/hide upload section based on payment method
+document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
+  radio.addEventListener('change', function() {
+    const uploadSection = document.getElementById('uploadSection');
+    if (this.value === 'transfer') {
+      uploadSection.style.display = 'block';
+    } else {
+      uploadSection.style.display = 'none';
+    }
+  });
+});
+
+function openModal(id){
+  currentHotel = hotels.find(h=>h.id===id);
+  document.getElementById("mImg").src = currentHotel.img;
+  document.getElementById("mName").textContent = currentHotel.name;
+  document.getElementById("mLoc").textContent = currentHotel.loc;
+  document.getElementById("mRating").textContent = "★ " + currentHotel.rating;
+
+  const today = new Date();
+  const inD = new Date(today.getTime() + 3*86400000);
+  const outD = new Date(today.getTime() + 5*86400000);
+  document.getElementById("mIn").value = inD.toISOString().slice(0,10);
+  document.getElementById("mOut").value = outD.toISOString().slice(0,10);
+  document.getElementById("mRoomCount").value = "1";
+  document.getElementById("mGuest").value = "2";
+  
+  // ===== PERBAIKAN: Populate room options dari data kamar =====
+  const roomSelect = document.getElementById('mRoom');
+  roomSelect.innerHTML = '';
+  
+  const hotelRooms = kamar.filter(k => k.hotelId === id);
+  hotelRooms.forEach(room => {
+    const option = document.createElement('option');
+    // Value = selisih harga dari base hotel
+    const priceDiff = room.harga - currentHotel.price;
+    option.value = priceDiff;
+    option.textContent = room.nama;
+    option.dataset.stok = room.stok;
+    option.dataset.kapasitas = room.kapasitas;
+    option.dataset.harga = room.harga;
+    roomSelect.appendChild(option);
+  });
+  // ===== END PERBAIKAN =====
+  
+  // Reset payment method
+  document.querySelector('input[name="paymentMethod"][value="cash"]').checked = true;
+  document.getElementById('uploadSection').style.display = 'none';
+  document.getElementById('paymentProof').value = '';
+
+  updateTotal();
+  document.getElementById("bookBtn").textContent = "Konfirmasi pesanan";
+  document.getElementById("bookBtn").classList.remove("success");
+  backdrop.classList.add("open");
+}
+
+function closeModal(){ backdrop.classList.remove("open"); }
+document.getElementById("modalClose").addEventListener("click", closeModal);
+backdrop.addEventListener("click", e=>{ if(e.target===backdrop) closeModal(); });
+
+function nightsBetween(){
+  const inV = new Date(document.getElementById("mIn").value);
+  const outV = new Date(document.getElementById("mOut").value);
+  const diff = Math.round((outV-inV)/86400000);
+  return diff > 0 ? diff : 1;
+}
+
+/* =========================================================
+   UPDATE TOTAL & VALIDASI STOK (DIPERBAIKI)
+========================================================= */
+function updateTotal(){
+  if(!currentHotel) return;
+  const nights = nightsBetween();
+  const roomCount = parseInt(document.getElementById("mRoomCount").value);
+  const totalGuests = parseInt(document.getElementById("mGuest").value);
+  
+  // ===== PERBAIKAN: Ambil data dari option yang dipilih =====
+  const roomSelect = document.getElementById('mRoom');
+  const selectedOption = roomSelect.options[roomSelect.selectedIndex];
+  
+  if (!selectedOption) return;
+  
+  const selectedRoomName = selectedOption.textContent;
+  const roomStok = parseInt(selectedOption.dataset.stok) || 0;
+  const roomKapasitas = parseInt(selectedOption.dataset.kapasitas) || 2;
+  const roomHarga = parseInt(selectedOption.dataset.harga) || currentHotel.price;
+  const roomAdd = parseInt(selectedOption.value) || 0;
+  
+  const pricePerNight = currentHotel.price + roomAdd;
+  // ===== END PERBAIKAN =====
+  
+  // Cek stok kamar
+  const availableStock = getAvailableStock(currentHotel.id, selectedRoomName);
+  const bookBtn = document.getElementById("bookBtn");
+  
+  // Tampilkan info stok
+  const stokInfo = document.getElementById("stokInfo");
+  const stokDisplay = document.getElementById("stokDisplay");
+  const stokDetail = document.getElementById("stokDetail");
+  
+  if (availableStock > 0) {
+    stokInfo.style.display = 'block';
+    stokDetail.textContent = `${availableStock} unit tersedia untuk kamar "${selectedRoomName}"`;
+    if (availableStock <= 2) {
+      stokDisplay.className = 'stok-info terbatas';
+      stokDisplay.textContent = '⚠️ Stok terbatas';
+    } else {
+      stokDisplay.className = 'stok-info tersedia';
+      stokDisplay.textContent = '✅ Tersedia';
+    }
+  } else {
+    stokInfo.style.display = 'block';
+    stokDisplay.className = 'stok-info habis';
+    stokDisplay.textContent = '❌ Habis';
+    stokDetail.textContent = `Maaf, kamar "${selectedRoomName}" sedang habis.`;
+  }
+  
+  // Validasi stok
+  if (roomCount > availableStock) {
+    bookBtn.disabled = true;
+    bookBtn.classList.add('btn-disabled');
+    bookBtn.textContent = `❌ Stok tidak cukup (tersisa ${availableStock} unit)`;
+    showToast(`Maaf, stok kamar "${selectedRoomName}" hanya tersisa ${availableStock} unit.`, true);
+  } else if (availableStock === 0) {
+    bookBtn.disabled = true;
+    bookBtn.classList.add('btn-disabled');
+    bookBtn.textContent = '❌ Stok habis';
+  } else {
+    bookBtn.disabled = false;
+    bookBtn.classList.remove('btn-disabled');
+    bookBtn.textContent = 'Konfirmasi pesanan';
+  }
+  
+  // Hitung extra bed berdasarkan kapasitas kamar yang dipilih
+  const maxGuestPerRoom = roomKapasitas;
+  let extraBedCount = 0;
+  let extraBedTotal = 0;
+  
+  if (totalGuests > maxGuestPerRoom * roomCount) {
+    const extraGuests = totalGuests - (maxGuestPerRoom * roomCount);
+    extraBedCount = extraGuests;
+    const extraBedPrice = currentHotel.extraBedPrice || 150000;
+    extraBedTotal = extraBedPrice * nights * extraBedCount;
+  }
+  
+  const baseTotal = pricePerNight * nights * roomCount;
+  const total = baseTotal + extraBedTotal;
+  
+  // Update display
+  document.getElementById("mPricePerNight").textContent = fmt(pricePerNight);
+  document.getElementById("mNightsDisplay").textContent = nights + " malam";
+  document.getElementById("mRoomsDisplay").textContent = roomCount + " kamar";
+  document.getElementById("mNights").textContent = nights + " malam · " + roomCount + " kamar";
+  
+  // Extra bed info
+  const extraBedInfo = document.getElementById("extraBedInfo");
+  const extraBedRow = document.getElementById("extraBedRow");
+  const extraBedPriceEl = document.getElementById("extraBedPrice");
+  const extraBedCountEl = document.getElementById("extraBedCount");
+  const extraBedTotalEl = document.getElementById("mExtraBedTotal");
+  
+  if (extraBedCount > 0) {
+    extraBedInfo.style.display = 'block';
+    extraBedRow.style.display = 'flex';
+    extraBedPriceEl.textContent = fmt(currentHotel.extraBedPrice || 150000);
+    extraBedCountEl.textContent = `(${extraBedCount} extra bed × ${nights} malam)`;
+    extraBedTotalEl.textContent = fmt(extraBedTotal);
+  } else {
+    extraBedInfo.style.display = 'none';
+    extraBedRow.style.display = 'none';
+  }
+  
+  document.getElementById("mTotal").textContent = fmt(total);
+  document.getElementById("mTotalShort").textContent = fmt(total);
+}
+
+["mIn","mOut","mRoom","mRoomCount","mGuest"].forEach(id=>{
+  document.getElementById(id).addEventListener("change", updateTotal);
+});
+
+/* =========================================================
+   SAVE BOOKING
+========================================================= */
+function saveBooking(){
+  const session = getSession();
+  if(!session || !currentHotel) return;
+  
+  const nights = nightsBetween();
+  const roomCount = parseInt(document.getElementById("mRoomCount").value);
+  const totalGuests = parseInt(document.getElementById("mGuest").value);
+  
+  // ===== PERBAIKAN: Ambil data dari option yang dipilih =====
+  const roomSelect = document.getElementById('mRoom');
+  const selectedOption = roomSelect.options[roomSelect.selectedIndex];
+  const selectedRoomName = selectedOption ? selectedOption.textContent : "Kamar Standar";
+  const roomKapasitas = selectedOption ? parseInt(selectedOption.dataset.kapasitas) || 2 : 2;
+  const roomHarga = selectedOption ? parseInt(selectedOption.dataset.harga) || currentHotel.price : currentHotel.price;
+  const roomAdd = selectedOption ? parseInt(selectedOption.value) || 0 : 0;
+  const pricePerNight = currentHotel.price + roomAdd;
+  // ===== END PERBAIKAN =====
+  
+  // Cek stok kamar
+  const availableStock = getAvailableStock(currentHotel.id, selectedRoomName);
+  if (roomCount > availableStock) {
+    showToast(`Maaf, stok kamar "${selectedRoomName}" tidak mencukupi. Tersisa ${availableStock} unit.`, true);
+    return;
+  }
+  
+  // Hitung extra bed berdasarkan kapasitas kamar yang dipilih
+  const maxGuestPerRoom = roomKapasitas;
+  let extraBedCount = 0;
+  let extraBedTotal = 0;
+  let extraBedPrice = 0;
+  
+  if (totalGuests > maxGuestPerRoom * roomCount) {
+    const extraGuests = totalGuests - (maxGuestPerRoom * roomCount);
+    extraBedCount = extraGuests;
+    extraBedPrice = currentHotel.extraBedPrice || 150000;
+    extraBedTotal = extraBedPrice * nights * extraBedCount;
+  }
+  
+  const baseTotal = pricePerNight * nights * roomCount;
+  const total = baseTotal + extraBedTotal;
+  
+  const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+  
+  let proofFile = null;
+  if (paymentMethod === 'transfer') {
+    const fileInput = document.getElementById('paymentProof');
+    if (fileInput.files && fileInput.files[0]) {
+      proofFile = fileInput.files[0].name;
+    } else {
+      showToast("Silakan upload bukti transfer terlebih dahulu.", true);
+      return;
+    }
+  }
+  
+  const bookings = JSON.parse(localStorage.getItem("labuh_bookings") || "[]");
+  
+  bookings.push({
+    id: Date.now(),
+    email: session.email,
+    hotelName: currentHotel.name,
+    loc: currentHotel.loc,
+    img: currentHotel.img,
+    hotelId: currentHotel.id,
+    roomName: selectedRoomName,
+    checkIn: document.getElementById("mIn").value,
+    checkOut: document.getElementById("mOut").value,
+    nights: nights,
+    guest: totalGuests,
+    room: selectedRoomName,
+    roomCount: roomCount,
+    pricePerNight: pricePerNight,
+    extraBedCount: extraBedCount,
+    extraBedPrice: extraBedPrice,
+    extraBedTotal: extraBedTotal,
+    baseTotal: baseTotal,
+    total: total,
+    paymentMethod: paymentMethod,
+    proofFile: proofFile,
+    status: "pending",
+    bookedAt: new Date().toISOString()
+  });
+  localStorage.setItem("labuh_bookings", JSON.stringify(bookings));
+}
+
+/* =========================================================
+   BOOK BUTTON
+========================================================= */
+document.getElementById("bookBtn").addEventListener("click", ()=>{
+  if(!getSession()){
+    showToast("Silakan masuk terlebih dahulu untuk memesan kamar.");
+    setTimeout(()=>{ window.location.href = "labuh-login.html?redirect=index.html"; }, 900);
+    return;
+  }
+  
+  const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+  if (paymentMethod === 'transfer') {
+    const fileInput = document.getElementById('paymentProof');
+    if (!fileInput.files || !fileInput.files[0]) {
+      showToast("Silakan upload bukti transfer terlebih dahulu.", true);
+      return;
+    }
+  }
+  
+  const btn = document.getElementById("bookBtn");
+  if (btn.disabled) {
+    showToast("Mohon periksa kembali stok kamar yang tersedia.", true);
+    return;
+  }
+  
+  saveBooking();
+  btn.textContent = "Pesanan dikonfirmasi ✓";
+  btn.classList.add("success");
+  
+  const paymentLabel = paymentMethod === 'cash' ? 'Cash (Bayar di tempat)' : 'Transfer Bank';
+  showToast(`Pesanan di ${currentHotel.name} berhasil dipesan dengan ${paymentLabel}. Menunggu konfirmasi admin.`);
+  setTimeout(closeModal, 1500);
+});
+
+/* =========================================================
+   TOAST
+========================================================= */
+function showToast(msg, isErr){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.toggle("err", !!isErr);
+  t.classList.add("show");
+  setTimeout(()=> t.classList.remove("show"), 3200);
+}
+
+/* =========================================================
+   ANIMATE BOAT
+========================================================= */
+const path = routeSvg.querySelector("path");
+const boat = document.getElementById("boatGroup");
+const pathLen = path.getTotalLength();
+let boatT = 0, animating = false;
+
+function animateBoat(){
+  boatT += 0.0016;
+  if(boatT > 1) boatT = 0;
+  const pt = path.getPointAtLength(boatT * pathLen);
+  boat.setAttribute("transform", `translate(${pt.x},${pt.y})`);
+  requestAnimationFrame(animateBoat);
+}
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting && !animating){
+      animating = true;
+      animateBoat();
+    }
+  });
+},{threshold:0.2});
+obs.observe(routeSvg);
+</script>
+</body>
+</html>
